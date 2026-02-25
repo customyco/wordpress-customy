@@ -1,0 +1,61 @@
+{
+    "name": "Hero Section",
+    "description": "Sección hero principal con headline, subtítulo, CTA y imagen de fondo",
+    "category": "hero",
+    "icon": "🚀",
+    "version": "1.0.0",
+    "tags": [
+        "hero",
+        "landing",
+        "cta"
+    ],
+    "schema": {
+        "headline": {
+            "type": "text",
+            "label": "Título principal",
+            "default": "Tu solución más inteligente",
+            "max_length": 80,
+            "required": true
+        },
+        "subheadline": {
+            "type": "textarea",
+            "label": "Subtítulo / descripción",
+            "default": "Automatiza, escala y convierte como nunca antes.",
+            "max_length": 200
+        },
+        "cta_text": {
+            "type": "text",
+            "label": "Texto del botón CTA",
+            "default": "Comenzar gratis"
+        },
+        "cta_url": {
+            "type": "url",
+            "label": "URL del botón CTA",
+            "default": "#"
+        },
+        "bg_color": {
+            "type": "color",
+            "label": "Color de fondo",
+            "default": "#6C63FF"
+        },
+        "text_color": {
+            "type": "color",
+            "label": "Color de texto",
+            "default": "#FFFFFF"
+        },
+        "bg_image": {
+            "type": "image",
+            "label": "Imagen de fondo (opcional)"
+        },
+        "show_badge": {
+            "type": "boolean",
+            "label": "Mostrar badge superior",
+            "default": true
+        },
+        "badge_text": {
+            "type": "text",
+            "label": "Texto del badge",
+            "default": "✨ Nuevo"
+        }
+    }
+}

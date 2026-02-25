@@ -1,0 +1,12 @@
+{
+    "name": "elementor-design-system",
+    "description": "Elementor Design System plugin (no build required)",
+    "version": "1.0.0",
+    "private": true,
+    "scripts": {
+        "test": "echo \"No JS build needed — admin UI is pure PHP/HTML/JS\""
+    },
+    "devDependencies": {
+        "phpunit": "^10.0"
+    }
+}

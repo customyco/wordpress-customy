@@ -1,0 +1,23 @@
+{
+    "name": "titulo subtitulo",
+    "description": "",
+    "category": "general",
+    "icon": "🧩",
+    "version": "1.0.0",
+    "tags": [],
+    "schema": {
+        "titulo_dely_1": {
+            "type": "text",
+            "label": "Titulo_dely_1",
+            "default": ""
+        },
+        "subtitulo_dely_1": {
+            "type": "text",
+            "label": "Subtitulo_dely_1",
+            "default": ""
+        }
+    },
+    "content": "<link href=\"https:\/\/fonts.googleapis.com\/css2?family=DM+Sans:wght@400;700&family=Montserrat:wght@400;700&display=swap\" rel=\"stylesheet\">\n\n\n<div style=\"position:relative;width:100%;margin:0 auto;overflow:hidden;font-family:'Montserrat',sans-serif;text-align:center;padding:40px 20px;background:#fff\">\n  \n  <h2 style=\"font-family:'Montserrat',sans-serif;font-size:clamp(24px,3.5vw,42px);font-weight:700;color:#1a237e;margin-bottom:4px\">\n    {{titulo_dely_1}}\n  <\/h2>\n  <p style=\"font-family:'Montserrat',sans-serif;font-size:clamp(13px,1.2vw,16px);color:#444;font-weight:400;margin:0\">\n    {{subtitulo_dely_1}}\n  <\/p>\n<\/div>",
+    "content_mobile": "",
+    "content_type": "html"
+}

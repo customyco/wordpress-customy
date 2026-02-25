@@ -1,0 +1,65 @@
+{
+    "name": "Testimonials",
+    "description": "Sección de testimonios con avatar, nombre, cargo y review",
+    "category": "prueba-social",
+    "icon": "💬",
+    "version": "1.0.0",
+    "tags": [
+        "testimonials",
+        "reviews",
+        "social proof"
+    ],
+    "schema": {
+        "title": {
+            "type": "text",
+            "label": "Título de la sección",
+            "default": "Lo que dicen nuestros clientes"
+        },
+        "bg_color": {
+            "type": "color",
+            "label": "Color de fondo",
+            "default": "#F8F7FF"
+        },
+        "star_color": {
+            "type": "color",
+            "label": "Color de estrellas",
+            "default": "#F59E0B"
+        },
+        "items": {
+            "type": "repeater",
+            "label": "Testimonios",
+            "min": 1,
+            "max": 8,
+            "item_schema": {
+                "name": {
+                    "type": "text",
+                    "label": "Nombre",
+                    "required": true,
+                    "default": "María García"
+                },
+                "role": {
+                    "type": "text",
+                    "label": "Cargo / Empresa",
+                    "default": "CEO en Empresa S.A."
+                },
+                "review": {
+                    "type": "textarea",
+                    "label": "Testimonio",
+                    "default": "Excelente producto, lo recomiendo totalmente.",
+                    "max_length": 300
+                },
+                "rating": {
+                    "type": "number",
+                    "label": "Estrellas (1-5)",
+                    "default": 5,
+                    "min": 1,
+                    "max": 5
+                },
+                "avatar": {
+                    "type": "image",
+                    "label": "Foto de perfil"
+                }
+            }
+        }
+    }
+}

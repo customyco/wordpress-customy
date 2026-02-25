@@ -1,0 +1,385 @@
+{
+  "template_id": "landing-saas",
+  "template_name": "Landing Page SaaS",
+  "description": "Landing page completa para productos SaaS. Incluye hero, features, testimonials, pricing y footer CTA. Todos los elementos son personalizables.",
+  "version": "1.0.0",
+  "variables": {
+    "brand": {
+      "type": "group",
+      "label": "Marca",
+      "children": {
+        "primary_color": {
+          "type": "color",
+          "label": "Color primario",
+          "default": "#6C63FF",
+          "required": true
+        },
+        "secondary_color": {
+          "type": "color",
+          "label": "Color secundario",
+          "default": "#2D2B55"
+        },
+        "accent_color": {
+          "type": "color",
+          "label": "Color de acento",
+          "default": "#FF6B6B"
+        },
+        "logo_url": {
+          "type": "image",
+          "label": "Logo",
+          "required": false
+        },
+        "font_family": {
+          "type": "text",
+          "label": "Tipografía principal",
+          "default": "Inter"
+        }
+      }
+    },
+    "hero": {
+      "type": "group",
+      "label": "Hero Section",
+      "children": {
+        "headline": {
+          "type": "text",
+          "label": "Título principal",
+          "default": "Tu Producto Increíble",
+          "required": true,
+          "max_length": 80
+        },
+        "subheadline": {
+          "type": "textarea",
+          "label": "Subtítulo",
+          "default": "Descripción breve de tu producto que convence a los visitantes de probar tu solución.",
+          "max_length": 200
+        },
+        "hero_image": {
+          "type": "image",
+          "label": "Imagen del hero",
+          "required": false
+        },
+        "badge_text": {
+          "type": "text",
+          "label": "Badge / Tag de novedad",
+          "default": "✨ Nuevo · Versión 2.0 disponible"
+        },
+        "cta_primary_text": {
+          "type": "text",
+          "label": "Texto del botón primario",
+          "default": "Empezar Gratis",
+          "required": true
+        },
+        "cta_primary_url": {
+          "type": "url",
+          "label": "URL del CTA primario",
+          "default": "/signup"
+        },
+        "cta_secondary_text": {
+          "type": "text",
+          "label": "Texto del botón secundario",
+          "default": "Ver demo"
+        },
+        "cta_secondary_url": {
+          "type": "url",
+          "label": "URL del CTA secundario",
+          "default": "#demo"
+        },
+        "social_proof_text": {
+          "type": "text",
+          "label": "Texto de prueba social",
+          "default": "Más de 10,000 empresas ya confían en nosotros"
+        },
+        "show_video": {
+          "type": "boolean",
+          "label": "Mostrar video",
+          "default": false
+        },
+        "video_url": {
+          "type": "url",
+          "label": "URL del video (YouTube/Vimeo)",
+          "depends_on": { "hero.show_video": true }
+        }
+      }
+    },
+    "features": {
+      "type": "group",
+      "label": "Features Section",
+      "children": {
+        "visible": {
+          "type": "boolean",
+          "label": "Mostrar sección",
+          "default": true
+        },
+        "section_tag": {
+          "type": "text",
+          "label": "Tag de sección",
+          "default": "Por qué elegirnos"
+        },
+        "section_title": {
+          "type": "text",
+          "label": "Título de sección",
+          "default": "Todo lo que necesitas para crecer"
+        },
+        "section_subtitle": {
+          "type": "textarea",
+          "label": "Subtítulo de sección",
+          "default": "Una plataforma completa con todo lo que tu negocio necesita."
+        },
+        "items": {
+          "type": "repeater",
+          "label": "Features",
+          "min": 1,
+          "max": 6,
+          "item_schema": {
+            "icon": {
+              "type": "icon",
+              "label": "Ícono (Font Awesome)",
+              "default": "fas fa-check-circle"
+            },
+            "title": {
+              "type": "text",
+              "label": "Título",
+              "required": true
+            },
+            "description": {
+              "type": "textarea",
+              "label": "Descripción"
+            }
+          }
+        }
+      }
+    },
+    "social_proof": {
+      "type": "group",
+      "label": "Logos / Social Proof",
+      "children": {
+        "visible": {
+          "type": "boolean",
+          "label": "Mostrar logos de clientes",
+          "default": true
+        },
+        "title": {
+          "type": "text",
+          "label": "Título",
+          "default": "Empresas que confían en nosotros"
+        }
+      }
+    },
+    "testimonials": {
+      "type": "group",
+      "label": "Testimonials Section",
+      "children": {
+        "visible": {
+          "type": "boolean",
+          "label": "Mostrar sección",
+          "default": true
+        },
+        "section_tag": {
+          "type": "text",
+          "label": "Tag de sección",
+          "default": "Testimonios"
+        },
+        "section_title": {
+          "type": "text",
+          "label": "Título",
+          "default": "Lo que dicen nuestros clientes"
+        },
+        "items": {
+          "type": "repeater",
+          "label": "Testimonios",
+          "min": 1,
+          "max": 6,
+          "item_schema": {
+            "content": {
+              "type": "textarea",
+              "label": "Testimonio",
+              "required": true
+            },
+            "name": {
+              "type": "text",
+              "label": "Nombre"
+            },
+            "job": {
+              "type": "text",
+              "label": "Cargo / Empresa"
+            },
+            "avatar": {
+              "type": "image",
+              "label": "Foto de perfil"
+            },
+            "rating": {
+              "type": "number",
+              "label": "Rating (1-5)",
+              "default": 5,
+              "min": 1,
+              "max": 5
+            }
+          }
+        }
+      }
+    },
+    "pricing": {
+      "type": "group",
+      "label": "Pricing Section",
+      "children": {
+        "visible": {
+          "type": "boolean",
+          "label": "Mostrar sección",
+          "default": true
+        },
+        "section_tag": {
+          "type": "text",
+          "label": "Tag de sección",
+          "default": "Precios"
+        },
+        "section_title": {
+          "type": "text",
+          "label": "Título",
+          "default": "Planes simples y transparentes"
+        },
+        "section_subtitle": {
+          "type": "textarea",
+          "label": "Subtítulo",
+          "default": "Sin contratos. Sin comisiones ocultas. Cancela cuando quieras."
+        },
+        "billing_toggle": {
+          "type": "boolean",
+          "label": "Mostrar toggle mensual/anual",
+          "default": false
+        },
+        "plans": {
+          "type": "repeater",
+          "label": "Planes",
+          "min": 1,
+          "max": 4,
+          "item_schema": {
+            "name": {
+              "type": "text",
+              "label": "Nombre del plan",
+              "required": true
+            },
+            "price": {
+              "type": "text",
+              "label": "Precio (ej: $29)",
+              "required": true
+            },
+            "period": {
+              "type": "text",
+              "label": "Período",
+              "default": "/mes"
+            },
+            "description": {
+              "type": "text",
+              "label": "Descripción corta del plan"
+            },
+            "features_list": {
+              "type": "textarea",
+              "label": "Features (una por línea)",
+              "required": true
+            },
+            "cta_text": {
+              "type": "text",
+              "label": "Texto del botón",
+              "default": "Elegir Plan"
+            },
+            "cta_url": {
+              "type": "url",
+              "label": "URL del botón"
+            },
+            "highlighted": {
+              "type": "boolean",
+              "label": "Plan destacado (Popular)",
+              "default": false
+            },
+            "badge": {
+              "type": "text",
+              "label": "Texto del badge (ej: Más popular)",
+              "default": "Más popular"
+            }
+          }
+        }
+      }
+    },
+    "faq": {
+      "type": "group",
+      "label": "FAQ Section",
+      "children": {
+        "visible": {
+          "type": "boolean",
+          "label": "Mostrar sección",
+          "default": false
+        },
+        "section_title": {
+          "type": "text",
+          "label": "Título",
+          "default": "Preguntas frecuentes"
+        },
+        "items": {
+          "type": "repeater",
+          "label": "Preguntas",
+          "min": 1,
+          "max": 10,
+          "item_schema": {
+            "question": {
+              "type": "text",
+              "label": "Pregunta",
+              "required": true
+            },
+            "answer": {
+              "type": "textarea",
+              "label": "Respuesta",
+              "required": true
+            }
+          }
+        }
+      }
+    },
+    "footer_cta": {
+      "type": "group",
+      "label": "Footer CTA",
+      "children": {
+        "headline": {
+          "type": "text",
+          "label": "Título",
+          "default": "¿Listo para empezar?"
+        },
+        "subheadline": {
+          "type": "textarea",
+          "label": "Subtítulo",
+          "default": "Únete a miles de empresas que ya están creciendo con nosotros."
+        },
+        "cta_text": {
+          "type": "text",
+          "label": "Texto del botón",
+          "default": "Crear Cuenta Gratis"
+        },
+        "cta_url": {
+          "type": "url",
+          "label": "URL del botón",
+          "default": "/signup"
+        },
+        "secondary_text": {
+          "type": "text",
+          "label": "Texto secundario",
+          "default": "Sin tarjeta de crédito · Cancela cuando quieras"
+        }
+      }
+    },
+    "meta": {
+      "type": "group",
+      "label": "SEO / Meta",
+      "children": {
+        "meta_title": {
+          "type": "text",
+          "label": "Meta Title",
+          "max_length": 60
+        },
+        "meta_description": {
+          "type": "textarea",
+          "label": "Meta Description",
+          "max_length": 160
+        }
+      }
+    }
+  }
+}

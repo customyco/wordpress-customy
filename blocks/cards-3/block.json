@@ -1,0 +1,58 @@
+{
+    "name": "cards_3",
+    "description": "",
+    "category": "general",
+    "icon": "🧩",
+    "version": "1.0.0",
+    "tags": [],
+    "schema": {
+        "imagen_card_1": {
+            "type": "image",
+            "label": "Imagen_card_1",
+            "default": ""
+        },
+        "titulo_card_1": {
+            "type": "text",
+            "label": "Titulo_card_1",
+            "default": ""
+        },
+        "subtitulo_card_1": {
+            "type": "text",
+            "label": "Subtitulo_card_1",
+            "default": ""
+        },
+        "imagen_card_2": {
+            "type": "image",
+            "label": "Imagen_card_2",
+            "default": ""
+        },
+        "titulo_card_2": {
+            "type": "text",
+            "label": "Titulo_card_2",
+            "default": ""
+        },
+        "subtitulo_card_2": {
+            "type": "text",
+            "label": "Subtitulo_card_2",
+            "default": ""
+        },
+        "imagen_card_3": {
+            "type": "image",
+            "label": "Imagen_card_3",
+            "default": ""
+        },
+        "titulo_card_3": {
+            "type": "text",
+            "label": "Titulo_card_3",
+            "default": ""
+        },
+        "subtitulo_card_3": {
+            "type": "text",
+            "label": "Subtitulo_card_3",
+            "default": ""
+        }
+    },
+    "content": "<div style=\"position:relative;width:100%;margin:0 auto;overflow:hidden;font-family:'Montserrat',sans-serif;padding:20px 24px 40px;background:#fff;gap:16px;justify-content:center;flex-wrap:wrap\">\n  \n\n  <!-- Card 1 -->\n  <div style=\"flex:1;min-width:220px;max-width:320px;background:#f5f5f5;border-radius:16px;padding:32px 24px;text-align:center\">\n    <div style=\"margin-bottom:20px\">\n      <img src=\"{{imagen_card_1}}\" alt=\"Icono card 1\" style=\"width:60px;height:60px;object-fit:contain\" \/>\n    <\/div>\n    <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(16px,1.5vw,20px);font-weight:700;color:#1a237e;margin:0 0 12px;line-height:1.4\">\n      {{titulo_card_1}}\n    <\/div>\n    <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,14px);color:#555;font-weight:400;margin:0;line-height:1.6\">\n      {{subtitulo_card_1}}\n    <\/div>\n  <\/div>\n\n  <!-- Card 2 -->\n  <div style=\"flex:1;min-width:220px;max-width:320px;background:#f5f5f5;border-radius:16px;padding:32px 24px;text-align:center\">\n    <div style=\"margin-bottom:20px\">\n      <img src=\"{{imagen_card_2}}\" alt=\"Icono card 2\" style=\"width:60px;height:60px;object-fit:contain\" \/>\n    <\/div>\n    <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(16px,1.5vw,20px);font-weight:700;color:#1a237e;margin:0 0 12px;line-height:1.4\">\n      {{titulo_card_2}}\n    <\/div>\n    <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,14px);color:#555;font-weight:400;margin:0;line-height:1.6\">\n      {{subtitulo_card_2}}\n    <\/div>\n  <\/div>\n\n  <!-- Card 3 -->\n  <div style=\"flex:1;min-width:220px;max-width:320px;background:#f5f5f5;border-radius:16px;padding:32px 24px;text-align:center\">\n    <div style=\"margin-bottom:20px\">\n      <img src=\"{{imagen_card_3}}\" alt=\"Icono card 3\" style=\"width:60px;height:60px;object-fit:contain\" \/>\n    <\/div>\n    <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(16px,1.5vw,20px);font-weight:700;color:#1a237e;margin:0 0 12px;line-height:1.4\">\n      {{titulo_card_3}}\n    <\/div>\n    <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,14px);color:#555;font-weight:400;margin:0;line-height:1.6\">\n      {{subtitulo_card_3}}\n    <\/div>\n  <\/div>\n\n<\/div>",
+    "content_mobile": "",
+    "content_type": "html"
+}

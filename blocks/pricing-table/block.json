@@ -1,0 +1,78 @@
+{
+    "name": "Pricing Table",
+    "description": "Tabla de precios con hasta 3 planes, features y CTA",
+    "category": "precios",
+    "icon": "💎",
+    "version": "1.0.0",
+    "tags": [
+        "pricing",
+        "planes",
+        "precios"
+    ],
+    "schema": {
+        "title": {
+            "type": "text",
+            "label": "Título de la sección",
+            "default": "Planes simples y transparentes"
+        },
+        "subtitle": {
+            "type": "text",
+            "label": "Subtítulo",
+            "default": "Sin costos ocultos. Cancela cuando quieras."
+        },
+        "accent_color": {
+            "type": "color",
+            "label": "Color de acento",
+            "default": "#6C63FF"
+        },
+        "plans": {
+            "type": "repeater",
+            "label": "Planes",
+            "min": 1,
+            "max": 4,
+            "item_schema": {
+                "name": {
+                    "type": "text",
+                    "label": "Nombre del plan",
+                    "default": "Pro",
+                    "required": true
+                },
+                "price": {
+                    "type": "text",
+                    "label": "Precio",
+                    "default": "$49"
+                },
+                "period": {
+                    "type": "text",
+                    "label": "Periodo",
+                    "default": "/mes"
+                },
+                "description": {
+                    "type": "text",
+                    "label": "Descripción breve",
+                    "default": "Todo lo que necesitas para crecer"
+                },
+                "features": {
+                    "type": "textarea",
+                    "label": "Features (una por línea)",
+                    "default": "20 proyectos\nSoporte prioritario\nAPI acceso"
+                },
+                "cta_text": {
+                    "type": "text",
+                    "label": "Texto del botón",
+                    "default": "Comenzar"
+                },
+                "cta_url": {
+                    "type": "url",
+                    "label": "URL del botón",
+                    "default": "#"
+                },
+                "is_featured": {
+                    "type": "boolean",
+                    "label": "Destacar este plan",
+                    "default": false
+                }
+            }
+        }
+    }
+}

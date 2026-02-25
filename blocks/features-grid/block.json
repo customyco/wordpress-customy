@@ -1,0 +1,59 @@
+{
+    "name": "Features Grid",
+    "description": "Grid de características / beneficios con íconos y texto",
+    "category": "contenido",
+    "icon": "⚡",
+    "version": "1.0.0",
+    "tags": [
+        "features",
+        "grid",
+        "beneficios"
+    ],
+    "schema": {
+        "title": {
+            "type": "text",
+            "label": "Título de la sección",
+            "default": "¿Por qué elegirnos?"
+        },
+        "subtitle": {
+            "type": "textarea",
+            "label": "Subtítulo",
+            "default": "Todo lo que necesitas en un solo lugar."
+        },
+        "columns": {
+            "type": "number",
+            "label": "Columnas (2-4)",
+            "default": 3,
+            "min": 2,
+            "max": 4
+        },
+        "accent_color": {
+            "type": "color",
+            "label": "Color de acento",
+            "default": "#6C63FF"
+        },
+        "items": {
+            "type": "repeater",
+            "label": "Características",
+            "min": 1,
+            "max": 12,
+            "item_schema": {
+                "icon": {
+                    "type": "text",
+                    "label": "Emoji / Ícono",
+                    "default": "✅"
+                },
+                "title": {
+                    "type": "text",
+                    "label": "Título",
+                    "default": "Característica"
+                },
+                "description": {
+                    "type": "textarea",
+                    "label": "Descripción",
+                    "default": "Descripción breve de esta característica."
+                }
+            }
+        }
+    }
+}

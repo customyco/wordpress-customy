@@ -1,0 +1,29 @@
+{
+    "name": "Hero HTML Test",
+    "description": "Un hero header de prueba con imagen.",
+    "category": "hero",
+    "icon": "⚡",
+    "version": "1.0.0",
+    "schema": {
+        "title": {
+            "type": "text",
+            "label": "Título Principal",
+            "default": "Construye más rápido"
+        },
+        "description": {
+            "type": "textarea",
+            "label": "Subtítulo",
+            "default": "Usa la galería de WordPress para incrustar imágenes en componentes 100% nativos."
+        },
+        "hero_image": {
+            "type": "image",
+            "label": "Imagen de fondo (Media Library)",
+            "default": ""
+        },
+        "btn_text": {
+            "type": "text",
+            "label": "Texto Botón",
+            "default": "Empezar Ahora"
+        }
+    }
+}

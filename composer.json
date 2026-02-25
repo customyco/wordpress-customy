@@ -1,0 +1,24 @@
+{
+    "name": "elementor-design-system",
+    "type": "wordpress-plugin",
+    "description": "Create and edit Elementor pages programmatically via templates and variables",
+    "version": "1.0.0",
+    "require": {
+        "php": ">=8.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.0",
+        "wp-phpunit/wp-phpunit": "^6.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "EDS\\": "includes/"
+        },
+        "classmap": [
+            "includes/"
+        ]
+    },
+    "scripts": {
+        "test": "phpunit --testdox --configuration phpunit.xml"
+    }
+}
