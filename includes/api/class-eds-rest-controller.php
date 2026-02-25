@@ -15,17 +15,41 @@ abstract class EDS_REST_Controller extends WP_REST_Controller
     /**
      * Check if the current user can edit pages.
      */
-    public function check_permission(): bool
+    public function check_permission(WP_REST_Request $request): bool
     {
-        return current_user_can('edit_pages');
+        if (current_user_can('edit_pages')) {
+            return true;
+        }
+        return $this->verify_api_key($request);
     }
 
     /**
      * Check if current user has manage_options (for admin-level operations).
      */
-    public function check_admin_permission(): bool
+    public function check_admin_permission(WP_REST_Request $request): bool
     {
-        return current_user_can('manage_options');
+        if (current_user_can('manage_options')) {
+            return true;
+        }
+        return $this->verify_api_key($request);
+    }
+
+    /**
+     * Verify Custom API Key from Header
+     */
+    private function verify_api_key(WP_REST_Request $request): bool
+    {
+        $header_key = $request->get_header('x-eds-api-key');
+        if (empty($header_key)) {
+            return false;
+        }
+
+        $stored_key = get_option('eds_api_key');
+        if (empty($stored_key)) {
+            return false;
+        }
+
+        return hash_equals($stored_key, $header_key);
     }
 
     /**

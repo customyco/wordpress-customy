@@ -74,6 +74,12 @@ final class EDS_Plugin
         // i18n
         add_action('init', [$this, 'load_textdomain']);
 
+        // Auto-migrate existing templates to use dynamic component references
+        add_action('admin_init', [$this, 'maybe_migrate_templates']);
+
+        // Register Component Shortcode
+        add_shortcode('eds_component', [$this, 'render_component_shortcode']);
+
         // ── Html widget enhancements (applied at render time to ALL pages) ────
         // Delegates to EDS_Template_Registry::apply_html_fixes() which centralizes
         // ALL transforms: Google Fonts, display:flex, shortcodes, and any future fix.
@@ -117,6 +123,19 @@ final class EDS_Plugin
             $styles[] = 'aspect-ratio';
             return $styles;
         });
+
+        // ── Fix Elementor v2 Editor Components Notice ────────────────────────
+        // In newer versions of Elementor, a script dependency notice can appear.
+        // We dequeue it on the frontend if Elementor is not actively editing.
+        add_action('wp_enqueue_scripts', function () {
+            if (!isset($_GET['elementor-preview'])) {
+                wp_dequeue_script('elementor-v2-editor-components');
+            }
+        }, 999);
+
+        // ── Tracking Scripts (Global) ─────────────────────────────────────────
+        add_action('wp_head', [$this, 'output_head_tracking'], 5);
+        add_action('wp_footer', [$this, 'output_footer_tracking'], 99);
     }
 
 
@@ -130,6 +149,343 @@ final class EDS_Plugin
 
         $blocks_controller = new EDS_Blocks_Controller($this->blocks);
         $blocks_controller->register_routes();
+
+        // Tracking settings endpoints
+        register_rest_route('eds/v1', '/settings/tracking', [
+            [
+                'methods' => WP_REST_Server::READABLE,
+                'callback' => [$this, 'get_tracking_settings'],
+                'permission_callback' => fn() => current_user_can('edit_pages'),
+            ],
+            [
+                'methods' => WP_REST_Server::EDITABLE,
+                'callback' => [$this, 'save_tracking_settings'],
+                'permission_callback' => fn() => current_user_can('edit_pages'),
+            ],
+        ]);
+
+        // API Key generation endpoint
+        register_rest_route('eds/v1', '/apikey', [
+            [
+                'methods' => WP_REST_Server::CREATABLE,
+                'callback' => [$this, 'generate_api_key'],
+                'permission_callback' => fn() => current_user_can('edit_pages'),
+            ]
+        ]);
+    }
+
+    public function generate_api_key(WP_REST_Request $request): WP_REST_Response
+    {
+        $user_id = get_current_user_id();
+        if (!$user_id) {
+            return new WP_REST_Response(['message' => 'Not authenticated.'], 401);
+        }
+
+        if (!current_user_can('manage_options')) {
+            return new WP_REST_Response(['message' => 'Only administrators can generate an API Key.'], 403);
+        }
+
+        // Generate a 32-char secure random string
+        $api_key = wp_generate_password(32, false, false);
+
+        // Store it globally (overwrites any previous key)
+        update_option('eds_api_key', $api_key);
+
+        return new WP_REST_Response([
+            'message' => 'Custom API Key generated successfully.',
+            'api_key' => $api_key
+        ], 200);
+    }
+
+    public function get_tracking_settings(): WP_REST_Response
+    {
+        $defaults = [
+            'providers' => [
+                'gtm' => ['enabled' => false, 'container_id' => ''],
+                'meta_pixel' => ['enabled' => false, 'pixel_id' => ''],
+                'segment' => ['enabled' => false, 'write_key' => ''],
+                'custom' => ['enabled' => false, 'script' => ''],
+            ],
+            'events' => [
+                'page_view' => true,
+                'button_click' => true,
+                'scroll_depth' => false,
+                'form_submit' => false,
+            ],
+        ];
+        $saved = get_option('eds_tracking_settings', []);
+        if (is_string($saved)) {
+            $saved = json_decode($saved, true) ?? [];
+        }
+        $settings = array_replace_recursive($defaults, $saved);
+        return new WP_REST_Response($settings, 200);
+    }
+
+    public function save_tracking_settings(WP_REST_Request $request): WP_REST_Response
+    {
+        $data = $request->get_json_params();
+        $sanitized = [
+            'providers' => [
+                'gtm' => [
+                    'enabled' => !empty($data['providers']['gtm']['enabled']),
+                    'container_id' => sanitize_text_field($data['providers']['gtm']['container_id'] ?? ''),
+                ],
+                'meta_pixel' => [
+                    'enabled' => !empty($data['providers']['meta_pixel']['enabled']),
+                    'pixel_id' => sanitize_text_field($data['providers']['meta_pixel']['pixel_id'] ?? ''),
+                ],
+                'segment' => [
+                    'enabled' => !empty($data['providers']['segment']['enabled']),
+                    'write_key' => sanitize_text_field($data['providers']['segment']['write_key'] ?? ''),
+                ],
+                'custom' => [
+                    'enabled' => !empty($data['providers']['custom']['enabled']),
+                    'script' => $data['providers']['custom']['script'] ?? '',
+                ],
+            ],
+            'events' => [
+                'page_view' => !empty($data['events']['page_view']),
+                'button_click' => !empty($data['events']['button_click']),
+                'scroll_depth' => !empty($data['events']['scroll_depth']),
+                'form_submit' => !empty($data['events']['form_submit']),
+            ],
+        ];
+        update_option('eds_tracking_settings', $sanitized);
+        return new WP_REST_Response(['message' => 'Tracking settings saved.', 'settings' => $sanitized], 200);
+    }
+
+    public function output_head_tracking(): void
+    {
+        if (!is_singular()) {
+            return;
+        }
+
+        global $wpdb;
+        $post_id = get_the_ID();
+        $table = $wpdb->prefix . 'eds_pages';
+        $is_eds_page = $wpdb->get_var($wpdb->prepare("SELECT 1 FROM {$table} WHERE post_id = %d LIMIT 1", $post_id));
+
+        if (!$is_eds_page) {
+            return;
+        }
+
+        $settings = get_option('eds_tracking_settings', []);
+        if (is_string($settings))
+            $settings = json_decode($settings, true) ?? [];
+        $providers = $settings['providers'] ?? [];
+
+        $html = '';
+
+        // ── GTM ──
+        $gtm = $providers['gtm'] ?? [];
+        if (!empty($gtm['enabled']) && !empty($gtm['container_id'])) {
+            $cid = esc_attr($gtm['container_id']);
+            $html .= <<<JS
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','{$cid}');</script>
+<!-- End Google Tag Manager -->
+
+JS;
+        }
+
+        // ── Meta Pixel ──
+        $pixel = $providers['meta_pixel'] ?? [];
+        if (!empty($pixel['enabled']) && !empty($pixel['pixel_id'])) {
+            $pid = esc_attr($pixel['pixel_id']);
+            $html .= <<<JS
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '{$pid}');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id={$pid}&ev=PageView&noscript=1"/></noscript>
+<!-- End Meta Pixel Code -->
+
+JS;
+        }
+
+        // ── Segment ──
+        $segment = $providers['segment'] ?? [];
+        if (!empty($segment['enabled']) && !empty($segment['write_key'])) {
+            $wk = esc_attr($segment['write_key']);
+            $html .= <<<JS
+<!-- Segment -->
+<script>
+!function(){var i="analytics",analytics=window[i]=window[i]||[];if(!analytics.initialize)if(analytics.invoked)window.console&&console.error&&console.error("Segment snippet included twice.");else{analytics.invoked=!0;analytics.methods=["trackSubmit","trackClick","trackLink","trackForm","pageview","identify","reset","group","track","ready","alias","debug","page","screen","once","off","on","addSourceMiddleware","addIntegrationMiddleware","setAnonymousId","addDestinationMiddleware","register"];analytics.factory=function(e){return function(){var t=Array.prototype.slice.call(arguments);t.unshift(e);analytics.push(t);return analytics}};for(var e=0;e<analytics.methods.length;e++){var key=analytics.methods[e];analytics[key]=analytics.factory(key)}analytics.load=function(key,e){var t=document.createElement("script");t.type="text/javascript";t.async=!0;t.src="https://cdn.segment.com/analytics.js/v1/"+key+"/analytics.min.js";var n=document.getElementsByTagName("script")[0];n.parentNode.insertBefore(t,n);analytics._loadOptions=e};analytics._writeKey="{$wk}";analytics.SNIPPET_VERSION="5.2.0";
+analytics.load("{$wk}");
+analytics.page();
+}}();
+</script>
+<!-- End Segment -->
+
+JS;
+        }
+
+        if ($html)
+            echo $html;
+    }
+
+    public function output_footer_tracking(): void
+    {
+        if (!is_singular()) {
+            return;
+        }
+
+        global $wpdb;
+        $post_id = get_the_ID();
+        $table = $wpdb->prefix . 'eds_pages';
+        $is_eds_page = $wpdb->get_var($wpdb->prepare("SELECT 1 FROM {$table} WHERE post_id = %d LIMIT 1", $post_id));
+
+        if (!$is_eds_page) {
+            return;
+        }
+
+        $settings = get_option('eds_tracking_settings', []);
+        if (is_string($settings))
+            $settings = json_decode($settings, true) ?? [];
+        $providers = $settings['providers'] ?? [];
+        $events = $settings['events'] ?? [];
+
+        $html = '';
+
+        // ── GTM (noscript) ──
+        $gtm = $providers['gtm'] ?? [];
+        if (!empty($gtm['enabled']) && !empty($gtm['container_id'])) {
+            $cid = esc_attr($gtm['container_id']);
+            $html .= <<<JS
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={$cid}"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+JS;
+        }
+
+        // ── Custom Script ──
+        $custom = $providers['custom'] ?? [];
+        if (!empty($custom['enabled']) && !empty($custom['script'])) {
+            $html .= "\n<!-- EDS Custom Script -->\n" . $custom['script'] . "\n<!-- End EDS Custom Script -->\n";
+        }
+
+        $any_event = false;
+        foreach ($events as $v) {
+            if ($v) {
+                $any_event = true;
+                break;
+            }
+        }
+
+        // ── Event Tracking Script ──
+        if ($any_event) {
+            $ev_page = !empty($events['page_view']) ? 'true' : 'false';
+            $ev_click = !empty($events['button_click']) ? 'true' : 'false';
+            $ev_scroll = !empty($events['scroll_depth']) ? 'true' : 'false';
+            $ev_form = !empty($events['form_submit']) ? 'true' : 'false';
+
+            $html .= <<<JS
+
+<!-- EDS Event Tracker -->
+<script id="eds-tracking-scripts">
+(function(){
+var push = function(event, data) {
+  if (window.dataLayer) dataLayer.push(Object.assign({event: event}, data));
+  if (window.analytics && analytics.track) analytics.track(event, data);
+  if (window.fbq) fbq('trackCustom', event, data);
+};
+
+if ({$ev_page}) {
+  push('page_view', { page: location.pathname + location.hash, title: document.title, url: location.href });
+}
+
+if ({$ev_click}) {
+  document.addEventListener('click', function(ev) {
+    var el = ev.target.closest('a, button');
+    if (!el) return;
+    push('button_click', {
+      text: (el.innerText || '').trim().substring(0, 80),
+      href: el.href || '',
+      id: el.id || '',
+      tag: el.tagName
+    });
+  });
+}
+
+if ({$ev_scroll}) {
+  var milestones = [25, 50, 75, 100], fired = {};
+  window.addEventListener('scroll', function() {
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    if (h <= 0) return;
+    var pct = Math.round((window.scrollY / h) * 100);
+    milestones.forEach(function(m) {
+      if (pct >= m && !fired[m]) { fired[m] = true; push('scroll_depth', { depth: m }); }
+    });
+  });
+}
+
+if ({$ev_form}) {
+  document.querySelectorAll('form').forEach(function(f) {
+    f.addEventListener('submit', function() {
+      push('form_submit', { action: f.action || '', id: f.id || '', method: f.method || '' });
+    });
+  });
+}
+})();
+</script>
+JS;
+        }
+
+        // ── UTM Tracker ──
+        $html .= <<<HTML
+
+<!-- EDS UTM Tracker -->
+<script id="eds-utm-script">
+(function() {
+try {
+var urlParams = new URLSearchParams(window.location.search);
+var hashSearch = window.location.hash.indexOf('?') !== -1 ? new URLSearchParams(window.location.hash.split('?')[1]) : null;
+var allowedUtms = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'fbclid', 'gclid'];
+var captured = {};
+var hasUtms = false;
+allowedUtms.forEach(function(param) {
+    var val = urlParams.get(param) || (hashSearch && hashSearch.get(param));
+    if (val) { captured[param] = val; hasUtms = true; }
+});
+if (!hasUtms) return;
+var queryStr = Object.keys(captured).map(function(k) { return encodeURIComponent(k) + '=' + encodeURIComponent(captured[k]); }).join('&');
+document.querySelectorAll('a[href]').forEach(function(link) {
+    try {
+        var href = link.getAttribute('href');
+        if (!href || href.indexOf('javascript:') === 0 || href === '#') return;
+        var hashIdx = href.indexOf('#/');
+        if (hashIdx !== -1) {
+            var baseUrl = href.substring(0, hashIdx);
+            var hashPart = href.substring(hashIdx);
+            var hashQIdx = hashPart.indexOf('?');
+            if (hashQIdx !== -1) { hashPart = hashPart + '&' + queryStr; } else { hashPart = hashPart + '?' + queryStr; }
+            link.setAttribute('href', baseUrl + hashPart);
+        } else {
+            var url = new URL(href, window.location.origin);
+            for (var key in captured) { if (!url.searchParams.has(key)) { url.searchParams.set(key, captured[key]); } }
+            link.setAttribute('href', url.toString());
+        }
+    } catch (e) {}
+});
+} catch (e) { console.error('EDS UTM Tracker error:', e); }
+})();
+</script>
+HTML;
+
+        if ($html)
+            echo $html;
     }
 
     public function load_textdomain(): void
@@ -139,6 +495,216 @@ final class EDS_Plugin
             false,
             dirname(plugin_basename(EDS_PLUGIN_FILE)) . '/languages'
         );
+    }
+
+    /**
+     * Renders a component dynamically via [eds_component id="component-slug"]
+     * This allows templates to link to components instead of hardcoding their HTML,
+     * so updating a component updates all pages/templates that use it.
+     */
+    public function render_component_shortcode(array $atts): string
+    {
+        $atts = shortcode_atts(['id' => ''], $atts, 'eds_component');
+        $id = sanitize_key($atts['id']);
+        if (empty($id))
+            return '';
+
+        $block = $this->blocks->get_block($id);
+        if (!$block)
+            return "<!-- EDS Component '$id' not found -->";
+
+        $content = $block['content'] ?? '';
+        if (empty($content) && file_exists($block['html_path'])) {
+            $content = file_get_contents($block['html_path']);
+        }
+
+        // Apply variables from the current page context
+        $post_id = get_the_ID();
+        if ($post_id) {
+            $page_data = $this->creator->get_page_data($post_id);
+            if ($page_data && !empty($page_data['variables'])) {
+                $variables = $page_data['variables'];
+
+                // Find all {{variable}} tags in the component content
+                preg_match_all('/\{\{([\w\.]+)\}\}/', $content, $matches);
+                if (!empty($matches[1])) {
+                    $search = [];
+                    $replace = [];
+                    foreach (array_unique($matches[1]) as $var_path) {
+                        $search[] = '{{' . $var_path . '}}';
+
+                        // Resolve dot notation for variables e.g. "hero.title"
+                        $keys = explode('.', $var_path);
+                        $val = $variables;
+                        foreach ($keys as $key) {
+                            if (is_array($val) && isset($val[$key])) {
+                                $val = $val[$key];
+                            } else {
+                                $val = '';
+                                break;
+                            }
+                        }
+
+                        // Handle arrays (e.g. repeaters) by JSON encoding them,
+                        // or just stringify scalar values.
+                        if (is_array($val)) {
+                            $replace[] = ''; // Block HTML strings generally don't render raw arrays
+                        } else {
+                            $replace[] = (string) $val;
+                        }
+                    }
+                    $content = str_replace($search, $replace, $content);
+                }
+            }
+        }
+
+        return $content;
+    }
+
+    /**
+     * One-time migration: convert hardcoded component HTML in existing templates
+     * to dynamic [eds_component id="..."] shortcodes.
+     * Runs once on admin_init, gated by a WP option.
+     */
+    public function maybe_migrate_templates(): void
+    {
+        // Only run once
+        if (get_option('eds_component_migration_v1')) {
+            return;
+        }
+
+        // Load all blocks for matching
+        $all_blocks = $this->blocks->get_blocks();
+        if (empty($all_blocks)) {
+            update_option('eds_component_migration_v1', time());
+            return;
+        }
+
+        // Build lookup: normalize block content for comparison
+        $block_lookup = []; // name => id, content_normalized => id
+        foreach ($all_blocks as $block) {
+            $block_lookup[] = [
+                'id' => $block['id'],
+                'name' => $block['name'],
+                'name_normalized' => $this->normalize_for_match($block['name']),
+                'content_normalized' => $this->normalize_for_match($block['content'] ?? ''),
+            ];
+        }
+
+        $templates = $this->templates->get_templates();
+        $affected_template_ids = [];
+
+        foreach ($templates as $tpl_id => $tpl) {
+            if (empty($tpl['tpl_blocks']) || !is_array($tpl['tpl_blocks'])) {
+                continue;
+            }
+
+            $changed = false;
+            $updated_blocks = [];
+
+            foreach ($tpl['tpl_blocks'] as $tpl_block) {
+                $html = $tpl_block['html'] ?? '';
+
+                // Skip if already a shortcode
+                if (strpos($html, '[eds_component') !== false) {
+                    $updated_blocks[] = $tpl_block;
+                    continue;
+                }
+
+                // Try to match against known components
+                $matched_id = null;
+                $block_name_normalized = $this->normalize_for_match($tpl_block['name'] ?? '');
+                $block_html_normalized = $this->normalize_for_match($html);
+
+                foreach ($block_lookup as $bl) {
+                    // Match by name first (most reliable)
+                    if (!empty($block_name_normalized) && $block_name_normalized === $bl['name_normalized']) {
+                        $matched_id = $bl['id'];
+                        break;
+                    }
+                    // Fallback: match by content (normalized whitespace)
+                    if (
+                        !empty($block_html_normalized) && strlen($block_html_normalized) > 50
+                        && $block_html_normalized === $bl['content_normalized']
+                    ) {
+                        $matched_id = $bl['id'];
+                        break;
+                    }
+                }
+
+                if ($matched_id) {
+                    $tpl_block['html'] = '[eds_component id="' . $matched_id . '"]';
+                    $changed = true;
+                }
+
+                $updated_blocks[] = $tpl_block;
+            }
+
+            if ($changed) {
+                // Rebuild content from tpl_blocks
+                $new_content = implode("\n\n", array_map(fn($b) => $b['html'], $updated_blocks));
+
+                // Load and update schema.json
+                $schema_path = $tpl['schema_path'] ?? '';
+                if (file_exists($schema_path)) {
+                    $schema = json_decode(file_get_contents($schema_path), true);
+                    if ($schema && json_last_error() === JSON_ERROR_NONE) {
+                        $schema['tpl_blocks'] = $updated_blocks;
+                        $schema['content'] = $new_content;
+                        file_put_contents($schema_path, wp_json_encode($schema, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+                        $affected_template_ids[] = $tpl_id;
+                    }
+                }
+            }
+        }
+
+        // Reload templates after migration so get_template_json() reads fresh data
+        if (!empty($affected_template_ids)) {
+            $this->templates->reload();
+        }
+
+        // Regenerate all pages from affected templates
+        if (!empty($affected_template_ids)) {
+            global $wpdb;
+            $table = $wpdb->prefix . 'eds_pages';
+
+            foreach ($affected_template_ids as $tpl_id) {
+                $pages = $wpdb->get_results(
+                    $wpdb->prepare("SELECT post_id, variables FROM {$table} WHERE template_id = %s", $tpl_id),
+                    ARRAY_A
+                );
+
+                foreach ($pages ?? [] as $page_row) {
+                    $post_id = (int) $page_row['post_id'];
+                    $post = get_post($post_id);
+                    if (!$post || $post->post_status === 'trash')
+                        continue;
+
+                    $variables = json_decode($page_row['variables'], true) ?? [];
+                    try {
+                        $this->creator->update($post_id, $variables);
+                    } catch (\Throwable $e) {
+                        error_log("EDS Migration: Failed to update page {$post_id}: " . $e->getMessage());
+                    }
+                }
+            }
+
+            error_log('EDS Migration: Migrated ' . count($affected_template_ids) . ' template(s) to dynamic components.');
+        }
+
+        update_option('eds_component_migration_v1', time());
+    }
+
+    /**
+     * Normalize a string for fuzzy matching: lowercase, strip whitespace, remove escapes.
+     */
+    private function normalize_for_match(string $s): string
+    {
+        $s = strtolower(trim($s));
+        $s = preg_replace('/\s+/', '', $s);           // remove all whitespace
+        $s = str_replace(['\/', '\\/', '\\n', '\\t'], ['/', '/', '', ''], $s);  // normalize escapes
+        $s = str_replace(['_', '-'], '', $s);          // normalize separators
+        return $s;
     }
 
     /**

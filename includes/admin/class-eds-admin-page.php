@@ -61,6 +61,9 @@ class EDS_Admin_Page
           <button class="nav-item" data-v="templates" onclick="EDS.nav(this)"><span class="nav-ico">🎨</span>
             Templates</button>
           <button class="nav-item" data-v="pages" onclick="EDS.nav(this)"><span class="nav-ico">📄</span> Páginas</button>
+          <button class="nav-item" data-v="tracking" onclick="EDS.nav(this)"><span class="nav-ico">📊</span>
+            Tracking</button>
+          <button class="nav-item" data-v="api" onclick="EDS.nav(this)"><span class="nav-ico">🔗</span> API</button>
         </nav>
       </div>
 

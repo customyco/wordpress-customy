@@ -219,22 +219,55 @@ class EDS_Page_Creator
 
     /**
      * Get tracking data for an EDS page.
+     * First checks eds_pages table, then falls back to _elementor_data content.
      */
     public function get_page_data(int $post_id): ?array
     {
         global $wpdb;
         $table = $wpdb->prefix . 'eds_pages';
-        $row = $wpdb->get_row(
-            $wpdb->prepare("SELECT * FROM {$table} WHERE post_id = %d", $post_id),
-            ARRAY_A
-        );
 
-        if (!$row) {
-            return null;
+        // Strategy 1: Check eds_pages table
+        $table_exists = $wpdb->get_var("SHOW TABLES LIKE '{$table}'");
+        if ($table_exists) {
+            $row = $wpdb->get_row(
+                $wpdb->prepare("SELECT * FROM {$table} WHERE post_id = %d", $post_id),
+                ARRAY_A
+            );
+            if ($row) {
+                $row['variables'] = json_decode($row['variables'], true) ?? [];
+                return $row;
+            }
         }
 
-        $row['variables'] = json_decode($row['variables'], true) ?? [];
-        return $row;
+        // Strategy 2: Parse _elementor_data to find template/component ID
+        $elementor_data = get_post_meta($post_id, '_elementor_data', true);
+        if (!empty($elementor_data)) {
+            // Look for [eds_component id="..."] shortcodes in the data
+            if (preg_match_all('/\[eds_component id="([^"]+)"\]/', $elementor_data, $matches)) {
+                // Found component references — use the first template that contains these
+                $templates = $this->registry->get_templates();
+                foreach ($templates as $tpl_id => $tpl) {
+                    if (!empty($tpl['tpl_blocks']) && is_array($tpl['tpl_blocks'])) {
+                        foreach ($tpl['tpl_blocks'] as $tpl_block) {
+                            $html = $tpl_block['html'] ?? '';
+                            foreach ($matches[1] as $comp_id) {
+                                if (strpos($html, '[eds_component id="' . $comp_id . '"]') !== false) {
+                                    // This template contains this component — this page was likely created from it
+                                    return [
+                                        'post_id' => $post_id,
+                                        'template_id' => (string) $tpl_id,
+                                        'variables' => [],
+                                        'source' => 'elementor_data_fallback',
+                                    ];
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -281,6 +314,9 @@ class EDS_Page_Creator
             'variables' => wp_json_encode($variables),
             'updated_at' => current_time('mysql'),
         ]);
+        // Also save as post meta for fallback page discovery
+        update_post_meta($post_id, '_eds_template', $template_id);
+        update_post_meta($post_id, '_eds_variables', wp_json_encode($variables));
     }
 
     private function build_response(int $post_id, string $template_id, array $variables): array

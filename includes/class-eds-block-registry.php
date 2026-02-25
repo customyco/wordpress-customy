@@ -20,6 +20,17 @@ class EDS_Block_Registry
     }
 
     /**
+     * Force-reload all blocks from disk (invalidates in-memory cache).
+     * Call this after writing new block data to ensure fresh content.
+     */
+    public function reload(): void
+    {
+        $this->blocks = [];
+        $this->loaded = false;
+        $this->load_blocks();
+    }
+
+    /**
      * Scan /blocks/ dir and load all available blocks.
      */
     private function load_blocks(): void

@@ -26,7 +26,7 @@ const notify = (msg, t = 'ok') => { const el = document.getElementById('eds-note
 
 const S = { view: 'dashboard', step: 1, tpls: [], blks: [], pages: [], base: null, editPage: null, schema: {}, fv: {}, newBlock: { id: '', name: '', desc: '', cat: 'general', icon: '🧩', fields: [] } };
 
-const TITLES = { dashboard: 'Dashboard', blocks: 'Componentes', templates: 'Templates', pages: 'Páginas' };
+const TITLES = { dashboard: 'Dashboard', blocks: 'Componentes', templates: 'Templates', pages: 'Páginas', tracking: 'Tracking & Analytics', api: 'API Reference' };
 
 const EDS = {
   nav(btn) {
@@ -273,13 +273,13 @@ const EDS = {
         S.newBlock.tpl_blocks.push({
           id: 'b_' + Date.now(),
           name: b.name,
-          html: b.content || '',
+          html: `[eds_component id="${b.id}"]`,
           blkSchema: b.schema || {}   // ← carries variable definitions
         });
         S._tplModalOpen = false;
         EDS.renderCodeEditor();
         EDS.syncHTML();
-        notify('✅ Componente insertado');
+        notify('✅ Componente insertado como bloque dinámico');
       }
     } catch (e) { notify(e.message, 'err'); }
   },
@@ -621,8 +621,15 @@ const EDS = {
       nb.id = id; nb.name = name; nb.desc = document.getElementById('nb-desc')?.value || nb.desc;
       if (S.editType === 'blk') {
         nb.cat = document.getElementById('nb-cat')?.value || 'general'; nb.icon = document.getElementById('nb-ico')?.value || '🧩';
-        await req('/blocks' + (nb.id ? '/' + nb.id : ''), 'POST', { id, name: nb.name, description: nb.desc, category: nb.cat, icon: nb.icon, schema, content, content_mobile: nb.content_mobile || '', content_type: ctype });
-        notify('✅ ¡Componente compilado con éxito!'); views.blocks();
+        const r = await req('/blocks' + (nb.id ? '/' + nb.id : ''), 'POST', { id, name: nb.name, description: nb.desc, category: nb.cat, icon: nb.icon, schema, content, content_mobile: nb.content_mobile || '', content_type: ctype });
+        console.log('[EDS] Propagation debug:', r.propagation_debug);
+        let msg = '✅ ¡Componente compilado con éxito!';
+        if (r && r.pages_updated > 0) {
+          msg += ` 🔄 ${r.pages_updated} página(s) actualizada(s) automáticamente.`;
+        } else if (r && r.propagation_debug) {
+          msg += ' ⚠️ 0 páginas actualizadas. Abre la consola del navegador (F12) para ver el debug.';
+        }
+        notify(msg); views.blocks();
       } else {
         await req('/templates' + (nb.id ? '/' + nb.id : ''), 'POST', { id, name: nb.name, description: nb.desc, schema, content, content_type: ctype, tpl_blocks });
         notify('✅ ¡Template compilado con éxito!'); views.templates();
@@ -779,10 +786,247 @@ const views = {
       </tr>`).join('')}</tbody></table></div>`;
     } catch (ex) { b.innerHTML = `<div class="loading" style="color:#EF4444">${e(ex.message)}</div>`; }
   },
+  async tracking() {
+    const b = document.getElementById('eds-body');
+    b.innerHTML = '<div class="loading"><span class="spin"></span> Cargando...</div>';
+    document.getElementById('eds-top-actions').innerHTML = '';
+    try {
+      const cfg = await req('/settings/tracking');
+      S.trackingCfg = cfg;
+      const prov = cfg.providers || {};
+      const evts = cfg.events || {};
+      const tog = (id, checked) => `<label style="position:relative;display:inline-block;width:44px;height:24px;cursor:pointer"><input type="checkbox" id="${id}" ${checked ? 'checked' : ''} style="display:none" onchange="S.trackingCfg${id.replace('trk-', '.')}"><span style="position:absolute;inset:0;background:${checked ? '#10B981' : '#374151'};border-radius:12px;transition:.3s"></span><span style="position:absolute;top:3px;left:${checked ? '23px' : '3px'};width:18px;height:18px;background:#fff;border-radius:50%;transition:.3s"></span></label>`;
+
+      b.innerHTML = `
+      <div class="sec-hdr"><div><h2>Tracking & Analytics</h2><p>Configura scripts de seguimiento y eventos para tus páginas.</p></div></div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px">
+        <!-- GTM -->
+        <div class="bcard" style="padding:20px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div style="display:flex;align-items:center;gap:10px"><span style="font-size:28px">🏷️</span><div><div style="font-weight:700;font-size:15px">Google Tag Manager</div><div style="font-size:11px;color:#9CA3AF">Contenedor GTM para todos los tags</div></div></div>
+            <label class="trk-toggle" style="position:relative;display:inline-block;width:44px;height:24px;cursor:pointer"><input type="checkbox" id="trk-gtm-on" ${prov.gtm?.enabled ? 'checked' : ''} onchange="(function(t){S.trackingCfg.providers.gtm.enabled=t.checked;t.parentElement.nextElementSibling&&(t.parentElement.nextElementSibling.style.opacity=t.checked?1:.4);t.nextElementSibling.style.background=t.checked?'#10B981':'#374151';t.nextElementSibling.nextElementSibling.style.left=t.checked?'23px':'3px'})(this)" style="display:none"><span style="position:absolute;inset:0;background:${prov.gtm?.enabled ? '#10B981' : '#374151'};border-radius:12px;transition:.3s"></span><span style="position:absolute;top:3px;left:${prov.gtm?.enabled ? '23' : '3'}px;width:18px;height:18px;background:#fff;border-radius:50%;transition:.3s"></span></label>
+          </div>
+          <div style="opacity:${prov.gtm?.enabled ? 1 : .4};transition:.3s">
+            <label style="font-size:12px;color:#9CA3AF;font-weight:500">Container ID</label>
+            <input class="inp" placeholder="GTM-XXXXXXX" value="${e(prov.gtm?.container_id || '')}" oninput="S.trackingCfg.providers.gtm.container_id=this.value" style="margin-top:4px">
+          </div>
+        </div>
+
+        <!-- Meta Pixel -->
+        <div class="bcard" style="padding:20px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div style="display:flex;align-items:center;gap:10px"><span style="font-size:28px">📘</span><div><div style="font-weight:700;font-size:15px">Meta Pixel</div><div style="font-size:11px;color:#9CA3AF">Facebook / Instagram tracking</div></div></div>
+            <label class="trk-toggle" style="position:relative;display:inline-block;width:44px;height:24px;cursor:pointer"><input type="checkbox" id="trk-meta-on" ${prov.meta_pixel?.enabled ? 'checked' : ''} onchange="(function(t){S.trackingCfg.providers.meta_pixel.enabled=t.checked;t.parentElement.nextElementSibling&&(t.parentElement.nextElementSibling.style.opacity=t.checked?1:.4);t.nextElementSibling.style.background=t.checked?'#10B981':'#374151';t.nextElementSibling.nextElementSibling.style.left=t.checked?'23px':'3px'})(this)" style="display:none"><span style="position:absolute;inset:0;background:${prov.meta_pixel?.enabled ? '#10B981' : '#374151'};border-radius:12px;transition:.3s"></span><span style="position:absolute;top:3px;left:${prov.meta_pixel?.enabled ? '23' : '3'}px;width:18px;height:18px;background:#fff;border-radius:50%;transition:.3s"></span></label>
+          </div>
+          <div style="opacity:${prov.meta_pixel?.enabled ? 1 : .4};transition:.3s">
+            <label style="font-size:12px;color:#9CA3AF;font-weight:500">Pixel ID</label>
+            <input class="inp" placeholder="123456789012345" value="${e(prov.meta_pixel?.pixel_id || '')}" oninput="S.trackingCfg.providers.meta_pixel.pixel_id=this.value" style="margin-top:4px">
+          </div>
+        </div>
+
+        <!-- Segment -->
+        <div class="bcard" style="padding:20px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div style="display:flex;align-items:center;gap:10px"><span style="font-size:28px">📈</span><div><div style="font-weight:700;font-size:15px">Segment</div><div style="font-size:11px;color:#9CA3AF">Customer data platform</div></div></div>
+            <label class="trk-toggle" style="position:relative;display:inline-block;width:44px;height:24px;cursor:pointer"><input type="checkbox" id="trk-seg-on" ${prov.segment?.enabled ? 'checked' : ''} onchange="(function(t){S.trackingCfg.providers.segment.enabled=t.checked;t.parentElement.nextElementSibling&&(t.parentElement.nextElementSibling.style.opacity=t.checked?1:.4);t.nextElementSibling.style.background=t.checked?'#10B981':'#374151';t.nextElementSibling.nextElementSibling.style.left=t.checked?'23px':'3px'})(this)" style="display:none"><span style="position:absolute;inset:0;background:${prov.segment?.enabled ? '#10B981' : '#374151'};border-radius:12px;transition:.3s"></span><span style="position:absolute;top:3px;left:${prov.segment?.enabled ? '23' : '3'}px;width:18px;height:18px;background:#fff;border-radius:50%;transition:.3s"></span></label>
+          </div>
+          <div style="opacity:${prov.segment?.enabled ? 1 : .4};transition:.3s">
+            <label style="font-size:12px;color:#9CA3AF;font-weight:500">Write Key</label>
+            <input class="inp" placeholder="abc123def456..." value="${e(prov.segment?.write_key || '')}" oninput="S.trackingCfg.providers.segment.write_key=this.value" style="margin-top:4px">
+          </div>
+        </div>
+
+        <!-- Custom Script -->
+        <div class="bcard" style="padding:20px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div style="display:flex;align-items:center;gap:10px"><span style="font-size:28px">⚙️</span><div><div style="font-weight:700;font-size:15px">Script Personalizado</div><div style="font-size:11px;color:#9CA3AF">Cualquier &lt;script&gt; adicional</div></div></div>
+            <label class="trk-toggle" style="position:relative;display:inline-block;width:44px;height:24px;cursor:pointer"><input type="checkbox" id="trk-custom-on" ${prov.custom?.enabled ? 'checked' : ''} onchange="(function(t){S.trackingCfg.providers.custom.enabled=t.checked;t.parentElement.nextElementSibling&&(t.parentElement.nextElementSibling.style.opacity=t.checked?1:.4);t.nextElementSibling.style.background=t.checked?'#10B981':'#374151';t.nextElementSibling.nextElementSibling.style.left=t.checked?'23px':'3px'})(this)" style="display:none"><span style="position:absolute;inset:0;background:${prov.custom?.enabled ? '#10B981' : '#374151'};border-radius:12px;transition:.3s"></span><span style="position:absolute;top:3px;left:${prov.custom?.enabled ? '23' : '3'}px;width:18px;height:18px;background:#fff;border-radius:50%;transition:.3s"></span></label>
+          </div>
+          <div style="opacity:${prov.custom?.enabled ? 1 : .4};transition:.3s">
+            <label style="font-size:12px;color:#9CA3AF;font-weight:500">Código del script</label>
+            <textarea class="inp" rows="4" placeholder="<script>\n  // Tu código aquí\n</script>" oninput="S.trackingCfg.providers.custom.script=this.value" style="margin-top:4px;font-family:ui-monospace,monospace;font-size:12px">${e(prov.custom?.script || '')}</textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Events -->
+      <div class="sec-hdr" style="margin-top:8px"><div><h2>Eventos Automáticos</h2><p>Eventos que se disparan automáticamente en cada página generada.</p></div></div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px">
+        ${[{ k: 'page_view', ico: '👁️', t: 'Page View', d: 'Se dispara al cargar la página. Envía URL y título.' },
+        { k: 'button_click', ico: '👆', t: 'Button Click', d: 'Rastrea clics en todos los enlaces y botones con texto y URL.' },
+        { k: 'scroll_depth', ico: '📜', t: 'Scroll Depth', d: 'Se dispara a 25%, 50%, 75% y 100% de scroll.' },
+        { k: 'form_submit', ico: '📝', t: 'Form Submit', d: 'Rastrea envíos de formularios con acción e ID.' }].map(ev => `
+          <div class="bcard" style="padding:16px;display:flex;align-items:center;gap:14px">
+            <span style="font-size:24px">${ev.ico}</span>
+            <div style="flex:1">
+              <div style="font-weight:600;font-size:14px">${ev.t}</div>
+              <div style="font-size:11px;color:#9CA3AF">${ev.d}</div>
+            </div>
+            <label style="position:relative;display:inline-block;width:44px;height:24px;cursor:pointer;flex-shrink:0"><input type="checkbox" ${evts[ev.k] ? 'checked' : ''} onchange="(function(t){S.trackingCfg.events['${ev.k}']=t.checked;t.nextElementSibling.style.background=t.checked?'#10B981':'#374151';t.nextElementSibling.nextElementSibling.style.left=t.checked?'23px':'3px'})(this)" style="display:none"><span style="position:absolute;inset:0;background:${evts[ev.k] ? '#10B981' : '#374151'};border-radius:12px;transition:.3s"></span><span style="position:absolute;top:3px;left:${evts[ev.k] ? '23' : '3'}px;width:18px;height:18px;background:#fff;border-radius:50%;transition:.3s"></span></label>
+          </div>`).join('')}
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px;padding:12px 0">
+        <button class="btn btn-p" onclick="EDS.saveTracking()" style="padding:12px 32px;font-size:14px;font-weight:600">💾 Guardar Configuración</button>
+      </div>`;
+    } catch (ex) { b.innerHTML = `<div class="loading" style="color:#EF4444">${e(ex.message)}</div>`; }
+  },
+  api() {
+    const b = document.getElementById('eds-body');
+    document.getElementById('eds-top-actions').innerHTML = '';
+    const base = A;
+    const nonce = N;
+
+    const _cmds = [
+      {
+        cat: 'Templates', items: [
+          {
+            title: 'Listar templates', method: 'GET', desc: 'Obtener todos los templates.',
+            path: '/templates', body: null
+          },
+          {
+            title: 'Obtener template', method: 'GET', desc: 'Detalle de un template.',
+            path: '/templates/{template_id}', body: null
+          },
+          {
+            title: 'Schema de template', method: 'GET', desc: 'Variables editables.',
+            path: '/templates/{template_id}/schema', body: null
+          },
+        ]
+      },
+      {
+        cat: 'Páginas', items: [
+          {
+            title: 'Listar páginas', method: 'GET', desc: 'Todas las páginas EDS.',
+            path: '/pages', body: null
+          },
+          {
+            title: 'Crear página', method: 'POST', desc: 'Nueva página desde template.',
+            path: '/pages', body: '{\n    "template_id": "mi-template",\n    "title": "Mi Página",\n    "slug": "mi-pagina",\n    "status": "draft",\n    "variables": { "titulo": "Hola Mundo" }\n  }'
+          },
+          {
+            title: 'Actualizar página', method: 'PUT', desc: 'Cambiar variables.',
+            path: '/pages/{page_id}', body: '{ "variables": { "titulo": "Nuevo Título" } }'
+          },
+          {
+            title: 'Duplicar página', method: 'POST', desc: 'Clonar una página.',
+            path: '/pages/{page_id}/duplicate', body: '{}'
+          },
+          {
+            title: 'Eliminar página', method: 'DELETE', desc: 'Borrar permanentemente.',
+            path: '/pages/{page_id}', body: null
+          },
+        ]
+      },
+      {
+        cat: 'Componentes', items: [
+          {
+            title: 'Listar componentes', method: 'GET', desc: 'Todos los bloques.',
+            path: '/blocks', body: null
+          },
+          {
+            title: 'Obtener componente', method: 'GET', desc: 'Detalle de un bloque.',
+            path: '/blocks/{block_id}', body: null
+          },
+          {
+            title: 'Guardar componente', method: 'POST', desc: 'Crear o actualizar.',
+            path: '/blocks/{block_id}', body: '{\n    "name": "Mi Componente",\n    "content": "<div>HTML aquí</div>",\n    "category": "hero"\n  }'
+          },
+        ]
+      },
+      {
+        cat: 'Configuración', items: [
+          {
+            title: 'Obtener tracking', method: 'GET', desc: 'Config de analytics.',
+            path: '/settings/tracking', body: null
+          },
+          {
+            title: 'Guardar tracking', method: 'PUT', desc: 'Actualizar analytics.',
+            path: '/settings/tracking', body: '{ "providers": { "gtm": { "enabled": true, "container_id": "GTM-XXXX" } }, "events": { "page_view": true } }'
+          },
+        ]
+      },
+    ];
+
+    const mc = m => ({ GET: '#10B981', POST: '#3B82F6', PUT: '#F59E0B', DELETE: '#EF4444' }[m] || '#6B7280');
+
+    window._renderApiCmds = (authBlock) => {
+      const el = document.getElementById('eds-api-cmd-list');
+      if (!el) return;
+      el.innerHTML = _cmds.map(cat => `
+        <div style="margin-bottom:20px">
+          <h3 style="color:#fff;font-size:15px;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid #333">${cat.cat}</h3>
+          <div style="display:flex;flex-direction:column;gap:10px">
+          ${cat.items.map(cmd => {
+        const m = cmd.method;
+        let curl = `curl -s ${m !== 'GET' ? `-X ${m} ` : ''}'${base}${cmd.path}' \\\n  ${authBlock}`;
+        if (cmd.body) curl += ` \\\n  -H 'Content-Type: application/json' \\\n  -d '${cmd.body}'`;
+
+        return `
+            <div class="bcard" style="padding:14px 18px">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+                <span style="background:${mc(m)}22;color:${mc(m)};padding:3px 10px;border-radius:6px;font-size:11px;font-weight:700;font-family:monospace">${m}</span>
+                <span style="font-weight:600;font-size:14px;color:#fff">${cmd.title}</span>
+                <span style="font-size:11px;color:#9CA3AF;flex:1">${cmd.desc}</span>
+                <button class="btn btn-sm" onclick="navigator.clipboard.writeText(this.closest('.bcard').querySelector('pre').innerText);this.textContent='✅';setTimeout(()=>this.textContent='📋',1500)" style="background:#374151;border:none;color:#fff;font-size:12px">📋</button>
+              </div>
+              <pre style="background:#0d1117;color:#c9d1d9;padding:12px 16px;border-radius:8px;font-size:12px;line-height:1.6;overflow-x:auto;margin:0;white-space:pre-wrap;word-break:break-all;font-family:ui-monospace,SFMono-Regular,monospace">${e(curl)}</pre>
+            </div>`;
+      }).join('')}
+          </div>
+        </div>`).join('');
+    };
+
+    window._genApiKey = async (btn) => {
+      btn.textContent = 'Generando...';
+      btn.disabled = true;
+      try {
+        const res = await req('/apikey', 'POST');
+        document.getElementById('eds-api-key-note').innerHTML = `
+          <span style="color:#10B981;font-weight:600">✅ Custom API Key Generada</span>
+          <div style="color:#9CA3AF;font-size:12px;margin-top:4px">
+            Se ha generado una API Key personalizada y guardada globalmente para asegurar el acceso.<br>
+            Cópiala en tus llamadas a la API usando el header <code style="background:#374151;padding:2px 6px;border-radius:4px;color:#10B981">X-EDS-API-KEY: ${res.api_key}</code>.<br>
+            Los comandos cURL de abajo han sido actualizados con tu nueva llave.
+          </div>
+        `;
+        window._renderApiCmds(`-H 'X-EDS-API-KEY: ${res.api_key}'`);
+        notify('API Key generada. Los cURLs han sido actualizados.', 'ok');
+      } catch (ex) {
+        btn.textContent = '❌ Error';
+        notify(ex.message, 'err');
+        setTimeout(() => { btn.textContent = '🔑 Generar API Key Externa'; btn.disabled = false; }, 2000);
+      }
+    };
+
+    b.innerHTML = `
+    <div class="sec-hdr"><div><h2>API Reference</h2><p>Documentación interactiva de la API Headless de EDS.</p></div></div>
+    <div style="background:#1a1a2e;border:1px solid #333;border-radius:12px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;gap:12px">
+      <span style="font-size:22px">🌐</span>
+      <div style="flex:1" id="eds-api-key-note">
+        <div style="color:#F59E0B;font-weight:600;font-size:13px">Modo Local (Navegador)</div>
+        <div style="color:#9CA3AF;font-size:12px;margin-top:2px">
+          Por defecto, estos cURLs usan tu <code style="background:#374151;padding:2px 6px;border-radius:4px;color:#10B981">X-WP-Nonce</code> que <strong>solo funciona en esta sesión</strong>.<br>
+          Si quieres automatizar (scripts, CI/CD, Postman), genera una clave externa para actualizar todos los cURLs ahora mismo.
+        </div>
+      </div>
+      <div>
+        <button class="btn btn-p" onclick="window._genApiKey(this)">🔑 Generar API Key Externa</button>
+      </div>
+    </div>
+    <div id="eds-api-cmd-list"></div>
+    `;
+
+    // Initial render with Nonce
+    setTimeout(() => window._renderApiCmds(`-H 'X-WP-Nonce: ${nonce}'`), 10);
+  },
 };
 
 EDS.fc = (cat, btn) => { document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('on')); btn.classList.add('on'); const l = cat ? S.blks.filter(b => b.category === cat) : S.blks; document.getElementById('blk-grid').innerHTML = rcards(l); };
 EDS.quickCreate = (id, type, name) => { S.base = { id, type, name }; EDS.openEditor(); S.step = 1; EDS.renderStep(); setTimeout(() => { document.querySelectorAll('.pc').forEach(c => { if (c.querySelector('.pc-name')?.textContent === name) c.classList.add('sel'); }); }, 80); };
+EDS.saveTracking = async () => { try { await req('/settings/tracking', 'PUT', S.trackingCfg); notify('✅ Configuración de tracking guardada.'); } catch (ex) { notify(ex.message, 'err'); } };
 
 const rcards = (blks) => !blks.length ? `<div class="empty"><div class="empty-ico">📭</div><h3>Sin componentes</h3><button class="btn btn-p" onclick="EDS.openBlockCreator()">+ Crear uno</button></div>` : blks.map(b => `
   <div class="bcard">
@@ -791,8 +1035,9 @@ const rcards = (blks) => !blks.length ? `<div class="empty"><div class="empty-ic
     <div class="bcard-foot">
       <span class="badge bp">${e(b.category)}</span>
       <div style="display:flex;gap:5px">
-        <button class="btn btn-sm" onclick="EDS.editBlk('${e(b.id)}')">✏️ Editar Código</button>
+        <button class="btn btn-sm" onclick="EDS.editBlk('${e(b.id)}')">✏️</button>
         <button class="btn btn-sm btn-p" onclick="EDS.quickCreate('${e(b.id)}','blk','${e(b.name)}')">Usar →</button>
+        <button class="btn btn-sm btn-danger" onclick="delB('${e(b.id)}')">🗑️</button>
       </div>
     </div>
   </div>`).join('');
@@ -801,6 +1046,7 @@ const dupP = async (id) => { try { const r = await req('/pages/' + id + '/duplic
 const delP = async (id) => { if (!confirm('¿Eliminar permanentemente esta página? Esta acción no se puede deshacer.')) return; try { await req('/pages/' + id, 'DELETE'); notify('Eliminada permanentemente.'); views.pages(); } catch (ex) { notify(ex.message, 'err'); } };
 const pubP = async (id) => { try { await req('/pages/' + id, 'PUT', { status: 'publish' }); notify('✅ Página publicada.'); views.pages(); } catch (ex) { notify(ex.message, 'err'); } };
 const draftP = async (id) => { try { await req('/pages/' + id, 'PUT', { status: 'draft' }); notify('Página pasada a borrador.'); views.pages(); } catch (ex) { notify(ex.message, 'err'); } };
+const delB = async (id) => { if (!confirm(`¿Eliminar componente '${id}'? Las páginas que ya lo usan no se verán afectadas.`)) return; try { await req('/blocks/' + id, 'DELETE'); notify('Componente eliminado.'); const bd = await req('/blocks'); S.blks = bd.blocks || []; EDS.fc('', document.querySelector('.cat-btn')); } catch (ex) { notify(ex.message, 'err'); } };
 
 // Preload data and init
 (async () => {

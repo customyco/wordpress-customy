@@ -73,6 +73,17 @@ function eds_init(): void
         return;
     }
 
+    // ── OPcache: force recompile after file uploads ──────────────────────
+    // Bump this version each time you upload new PHP files
+    define('EDS_CODE_VERSION', '2.3.0');
+    $stored_ver = get_option('eds_code_version', '');
+    if ($stored_ver !== EDS_CODE_VERSION) {
+        if (function_exists('opcache_reset')) {
+            opcache_reset();
+        }
+        update_option('eds_code_version', EDS_CODE_VERSION);
+    }
+
     // Load core files
     $includes = [
         'includes/class-eds-plugin.php',
@@ -95,6 +106,10 @@ function eds_init(): void
     foreach ($includes as $file) {
         $path = EDS_PATH . $file;
         if (file_exists($path)) {
+            // Invalidate OPcache for this specific file so PHP reads from disk
+            if (function_exists('opcache_invalidate')) {
+                opcache_invalidate($path, true);
+            }
             require_once $path;
         }
     }

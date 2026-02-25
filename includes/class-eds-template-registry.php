@@ -19,6 +19,16 @@ class EDS_Template_Registry
     }
 
     /**
+     * Force-reload all templates from disk (invalidates in-memory cache).
+     */
+    public function reload(): void
+    {
+        $this->templates = [];
+        $this->loaded = false;
+        $this->load_templates();
+    }
+
+    /**
      * Scan the templates directory and load all available templates.
      */
     private function load_templates(): void
@@ -98,6 +108,8 @@ class EDS_Template_Registry
 
     /**
      * Load and return the raw Elementor JSON for a template.
+     * Dynamically resolves [eds_component id="..."] shortcodes in tpl_blocks
+     * so that the latest component HTML is always used.
      */
     public function get_template_json(string $template_id): ?array
     {
@@ -106,8 +118,22 @@ class EDS_Template_Registry
             return null;
         }
 
+        // ── Dynamic tpl_blocks resolution ────────────────────────────────────
+        // If the template has tpl_blocks, rebuild content from them dynamically
+        // so component references always fetch the latest HTML.
+        if (!empty($template['tpl_blocks']) && is_array($template['tpl_blocks'])) {
+            $combined_html = '';
+            foreach ($template['tpl_blocks'] as $block) {
+                $html = $block['html'] ?? '';
+                $html = $this->resolve_component_refs($html);
+                $combined_html .= $html . "\n";
+            }
+            return $this->wrap_html_in_elementor(trim($combined_html));
+        }
+
         if (isset($template['content_type']) && $template['content_type'] === 'html' && !empty($template['content'])) {
-            return $this->wrap_html_in_elementor($template['content']);
+            $content = $this->resolve_component_refs($template['content']);
+            return $this->wrap_html_in_elementor($content);
         }
 
         if (isset($template['content_type']) && $template['content_type'] === 'json' && !empty($template['content'])) {
@@ -130,11 +156,37 @@ class EDS_Template_Registry
         if (file_exists($template['html_path'])) {
             $html = file_get_contents($template['html_path']);
             if ($html !== false) {
+                $html = $this->resolve_component_refs($html);
                 return $this->wrap_html_in_elementor($html);
             }
         }
 
         return null;
+    }
+
+    /**
+     * Resolve [eds_component id="..."] references in HTML by fetching
+     * the latest component content from EDS_Block_Registry.
+     */
+    public function resolve_component_refs(string $html): string
+    {
+        // Match [eds_component id="some-id"] patterns
+        if (preg_match_all('/\[eds_component\s+id=["\']([a-z0-9\-_]+)["\']\s*\]/', $html, $matches, PREG_SET_ORDER)) {
+            $blocks = EDS_Plugin::instance()->blocks;
+            foreach ($matches as $match) {
+                $shortcode = $match[0];
+                $block_id = $match[1];
+                $block = $blocks->get_block($block_id);
+                if ($block) {
+                    $block_html = $block['content'] ?? '';
+                    if (empty($block_html) && !empty($block['html_path']) && file_exists($block['html_path'])) {
+                        $block_html = file_get_contents($block['html_path']);
+                    }
+                    $html = str_replace($shortcode, $block_html, $html);
+                }
+            }
+        }
+        return $html;
     }
 
     /**
@@ -189,13 +241,20 @@ class EDS_Template_Registry
      */
     public function apply_html_fixes(string $html): string
     {
-        // 1. Inject Google Fonts (Montserrat, etc.) detected in inline styles
+        // 1. Strip old burned-in scripts to prevent duplicates or obsolete settings
+        $html = preg_replace('/<!-- Google Tag Manager -->.*?<!-- End Google Tag Manager -->/is', '', $html);
+        $html = preg_replace('/<!-- Google Tag Manager \(noscript\) -->.*?<!-- End Google Tag Manager \(noscript\) -->/is', '', $html);
+        $html = preg_replace('/<!-- Meta Pixel Code -->.*?<!-- End Meta Pixel Code -->/is', '', $html);
+        $html = preg_replace('/<!-- Segment -->.*?<!-- End Segment -->/is', '', $html);
+        $html = preg_replace('/<!-- EDS Custom Script -->.*?<!-- End EDS Custom Script -->/is', '', $html);
+        $html = preg_replace('/<!-- EDS Event Tracker -->.*?<\/script>/is', '', $html);
+        $html = preg_replace('/<!-- EDS UTM Tracker -->.*?<\/script>/is', '', $html);
+
+        // 2. Inject Google Fonts (Montserrat, etc.) detected in inline styles
         $html = $this->inject_google_fonts($html);
 
-        // 2. Re-inject display:flex on flex containers (WP kses strips it from DB)
+        // 3. Re-inject display:flex on flex containers (WP kses strips it from DB)
         $html = $this->fix_flex_display($html);
-
-        // ── Add future fixes below this line ──────────────────────────────────
 
         return $html;
     }
