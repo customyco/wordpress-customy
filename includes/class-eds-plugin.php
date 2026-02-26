@@ -103,26 +103,47 @@ final class EDS_Plugin
         // WordPress kses strips flex/grid properties from inline styles.
         // This filter adds them to the allowed list so they survive sanitization.
         add_filter('safe_style_css', function (array $styles): array {
-            $styles[] = 'display';
-            $styles[] = 'flex-direction';
-            $styles[] = 'flex-wrap';
-            $styles[] = 'flex';
-            $styles[] = 'align-items';
-            $styles[] = 'align-self';
-            $styles[] = 'justify-content';
-            $styles[] = 'justify-self';
-            $styles[] = 'gap';
-            $styles[] = 'row-gap';
-            $styles[] = 'column-gap';
-            $styles[] = 'grid-template-columns';
-            $styles[] = 'grid-template-rows';
-            $styles[] = 'grid-column';
-            $styles[] = 'grid-row';
-            $styles[] = 'object-fit';
-            $styles[] = 'object-position';
-            $styles[] = 'aspect-ratio';
+            $styles = array_merge($styles, [
+                'display',
+                'flex-direction',
+                'flex-wrap',
+                'flex',
+                'align-items',
+                'align-self',
+                'justify-content',
+                'justify-self',
+                'gap',
+                'row-gap',
+                'column-gap',
+                'grid-template-columns',
+                'grid-template-rows',
+                'grid-column',
+                'grid-row',
+                'object-fit',
+                'object-position',
+                'aspect-ratio'
+            ]);
             return $styles;
         });
+
+        // Allow any CSS variable (--*) and CSS functions like var() to pass through KSES inline style checks
+        add_filter('safecss_filter_attr_allow_css', function (bool $allow_css, string $css_string): bool {
+            // If the CSS string contains a CSS variable declaration or usage, allow it
+            if (str_contains($css_string, '--') || str_contains($css_string, 'var(')) {
+                return true;
+            }
+            return $allow_css;
+        }, 10, 2);
+
+        // Ensure style attributes are permitted on all allowed tags so KSES doesn't drop them entirely
+        add_filter('wp_kses_allowed_html', function ($tags, $context) {
+            foreach ($tags as $tag => &$attributes) {
+                if (is_array($attributes)) {
+                    $attributes['style'] = true;
+                }
+            }
+            return $tags;
+        }, 10, 2);
 
         // ── Fix Elementor v2 Editor Components Notice ────────────────────────
         // In newer versions of Elementor, a script dependency notice can appear.
@@ -134,7 +155,11 @@ final class EDS_Plugin
         }, 999);
 
         // ── Tracking Scripts (Global) ─────────────────────────────────────────
-        add_action('wp_head', [$this, 'output_head_tracking'], 5);
+        add_action('wp_head', [$this, 'output_head_tracking'], 99);
+        add_action('wp_head', [$this, 'output_design_tokens'], 5);
+        add_action('admin_head', [$this, 'output_design_tokens'], 5);
+        // Ensure Elementor preview iframe gets the tokens 
+        add_action('elementor/preview/enqueue_styles', [$this, 'output_design_tokens'], 5);
         add_action('wp_footer', [$this, 'output_footer_tracking'], 99);
     }
 
@@ -164,12 +189,45 @@ final class EDS_Plugin
             ],
         ]);
 
+        // Design System Tokens endpoints
+        register_rest_route('eds/v1', '/settings/tokens', [
+            [
+                'methods' => WP_REST_Server::READABLE,
+                'callback' => [$this, 'get_design_tokens'],
+                'permission_callback' => fn() => current_user_can('edit_pages'),
+            ],
+            [
+                'methods' => WP_REST_Server::EDITABLE,
+                'callback' => [$this, 'save_design_tokens'],
+                'permission_callback' => fn() => current_user_can('edit_pages'),
+            ],
+        ]);
+
         // API Key generation endpoint
         register_rest_route('eds/v1', '/apikey', [
             [
                 'methods' => WP_REST_Server::CREATABLE,
                 'callback' => [$this, 'generate_api_key'],
                 'permission_callback' => fn() => current_user_can('edit_pages'),
+            ]
+        ]);
+
+        // Debug Elementor Kit
+        register_rest_route('eds/v1', '/debug-kit', [
+            [
+                'methods' => WP_REST_Server::READABLE,
+                'callback' => function () {
+                    if (!class_exists('\Elementor\Plugin'))
+                        return new WP_REST_Response('No elementor', 400);
+                    $kit = \Elementor\Plugin::$instance->kits_manager->get_active_kit_for_frontend();
+                    $raw_meta = get_post_meta($kit->get_id(), '_elementor_page_settings', true);
+                    return new WP_REST_Response([
+                        'id' => $kit->get_id(),
+                        'settings' => $kit->get_settings_for_display(),
+                        'raw_meta' => $raw_meta
+                    ], 200);
+                },
+                'permission_callback' => '__return_true'
             ]
         ]);
     }
@@ -221,6 +279,19 @@ final class EDS_Plugin
         return new WP_REST_Response($settings, 200);
     }
 
+    public function get_design_tokens(): WP_REST_Response
+    {
+        $defaults = [
+            'colors' => [],
+            'typography' => []
+        ];
+        $saved = get_option('eds_design_tokens', $defaults);
+        if (is_string($saved)) {
+            $saved = json_decode($saved, true) ?? $defaults;
+        }
+        return new WP_REST_Response($saved, 200);
+    }
+
     public function save_tracking_settings(WP_REST_Request $request): WP_REST_Response
     {
         $data = $request->get_json_params();
@@ -252,6 +323,132 @@ final class EDS_Plugin
         ];
         update_option('eds_tracking_settings', $sanitized);
         return new WP_REST_Response(['message' => 'Tracking settings saved.', 'settings' => $sanitized], 200);
+    }
+
+    public function save_design_tokens(WP_REST_Request $request): WP_REST_Response
+    {
+        $data = $request->get_json_params();
+
+        $sanitized = [
+            'colors' => [],
+            'typography' => []
+        ];
+
+        if (!empty($data['colors']) && is_array($data['colors'])) {
+            foreach ($data['colors'] as $color) {
+                if (!empty($color['name']) && !empty($color['value'])) {
+                    $sanitized['colors'][] = [
+                        'name' => sanitize_text_field($color['name']),
+                        'value' => sanitize_text_field($color['value'])
+                    ];
+                }
+            }
+        }
+
+        if (!empty($data['typography']) && is_array($data['typography'])) {
+            foreach ($data['typography'] as $typo) {
+                if (!empty($typo['name'])) {
+                    $sanitized['typography'][] = [
+                        'name' => sanitize_text_field($typo['name']),
+                        'family' => sanitize_text_field($typo['family'] ?? 'Montserrat'),
+                        'weight' => sanitize_text_field($typo['weight'] ?? '400'),
+                        'size' => sanitize_text_field($typo['size'] ?? '')
+                    ];
+                }
+            }
+        }
+
+        update_option('eds_design_tokens', $sanitized);
+
+        // Also sync to Elementor's Active Global Kit to ensure variables work natively in UI
+        if (class_exists('\Elementor\Plugin')) {
+            $kit = \Elementor\Plugin::$instance->kits_manager->get_active_kit_for_frontend();
+            if ($kit) {
+                $kit_id = $kit->get_id();
+                $page_settings = get_post_meta($kit_id, '_elementor_page_settings', true);
+                if (!is_array($page_settings))
+                    $page_settings = [];
+
+                $system_colors = $page_settings['system_colors'] ?? [];
+
+                // Keep existing system colors but upsert ours
+                $indexed_colors = [];
+                foreach ($system_colors as $sc) {
+                    $indexed_colors[$sc['_id']] = $sc;
+                }
+
+                foreach ($sanitized['colors'] as $color) {
+                    $clean_id = preg_replace('/[^a-z0-9]/', '', strtolower($color['name']));
+                    $id = 'eds' . substr($clean_id, 0, 8); // e.g. edsbrandpr
+                    $indexed_colors[$id] = [
+                        '_id' => $id,
+                        'title' => $color['name'],
+                        'color' => $color['value']
+                    ];
+                }
+
+                $page_settings['system_colors'] = array_values($indexed_colors);
+                update_post_meta($kit_id, '_elementor_page_settings', $page_settings);
+
+                // Clear Elementor CSS cache so changes reflect instantly
+                if (isset(\Elementor\Plugin::$instance->files_manager)) {
+                    \Elementor\Plugin::$instance->files_manager->clear_cache();
+                }
+            }
+        }
+
+        return new WP_REST_Response(['message' => 'Design System tokens saved.'], 200);
+    }
+
+    public function output_design_tokens(): void
+    {
+        $tokens = get_option('eds_design_tokens', []);
+        if (is_string($tokens)) {
+            $tokens = json_decode($tokens, true);
+        }
+
+        if (empty($tokens['colors']) && empty($tokens['typography'])) {
+            return; // Nothing to inject
+        }
+
+        echo "\n<!-- EDS Design System Tokens -->\n";
+        echo "<style id=\"eds-design-tokens\">\n:root {\n";
+
+        if (!empty($tokens['colors'])) {
+            foreach ($tokens['colors'] as $color) {
+                $var_name = '--eds-color-' . preg_replace('/[^a-z0-9]/', '-', strtolower(trim($color['name'])));
+                $var_name = preg_replace('/-+/', '-', $var_name); // normalize double dashes
+                if (strpos($var_name, '--') !== 0) {
+                    $var_name = '-' . ltrim($var_name, '-');
+                    $var_name = '-' . $var_name;
+                }
+                echo "    " . esc_html($var_name) . ": " . esc_html($color['value']) . ";\n";
+            }
+        }
+
+        if (!empty($tokens['typography'])) {
+            foreach ($tokens['typography'] as $typo) {
+                $base_name = '--eds-typography-' . preg_replace('/[^a-z0-9]/', '-', strtolower(trim($typo['name'] ?? $typo['family'])));
+                $base_name = preg_replace('/-+/', '-', $base_name);
+                if (strpos($base_name, '--') !== 0) {
+                    $base_name = '-' . ltrim($base_name, '-');
+                    $base_name = '-' . $base_name;
+                }
+
+                $family_var = $base_name . '-font-family';
+                $weight_var = $base_name . '-font-weight';
+                $size_var = $base_name . '-font-size';
+
+                // Print variables ensuring correct fallback font families just in case
+                echo "    " . esc_html($family_var) . ": '" . esc_attr($typo['family']) . "', sans-serif;\n";
+                echo "    " . esc_html($weight_var) . ": " . esc_attr($typo['weight']) . ";\n";
+                if (!empty($typo['size'])) {
+                    echo "    " . esc_html($size_var) . ": " . esc_attr($typo['size']) . ";\n";
+                }
+            }
+        }
+
+        echo "}\n</style>\n";
     }
 
     public function output_head_tracking(): void

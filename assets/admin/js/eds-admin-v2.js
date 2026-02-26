@@ -81,18 +81,27 @@ const EDS = {
     const schema = S.schema;
     const keys = Object.keys(schema);
     if (!keys.length) return '<p style="color:#9CA3AF;padding:16px">Este template no tiene variables configurables.</p>';
-    // Detect if schema has groups (type:'group' with children) or is flat
-    const hasGroups = keys.some(k => schema[k] && schema[k].type === 'group' && schema[k].children);
-    if (hasGroups) {
-      return keys.filter(k => schema[k] && schema[k].type === 'group' && schema[k].children).map(gk => {
+
+    // Separate group fields from flat fields
+    const groupKeys = keys.filter(k => schema[k] && schema[k].type === 'group' && schema[k].children);
+    const flatKeys = keys.filter(k => !(schema[k] && schema[k].type === 'group' && schema[k].children));
+
+    let html = '';
+
+    if (groupKeys.length > 0) {
+      html += groupKeys.map(gk => {
         const g = schema[gk];
         const fields = Object.entries(g.children || {}).map(([k, d]) => EDS.buildField(k, d, gk + '.' + k)).join('');
         return `<div class="fsec" id="fs-${gk}"><div class="fsec-hdr" onclick="EDS.toggle('fs-${gk}')">${e(g.label || gk)}<span class="fchev">▾</span></div><div class="fsec-body">${fields}</div></div>`;
       }).join('');
     }
-    // Flat schema — all in one section
-    const fields = keys.map(k => EDS.buildField(k, schema[k], k)).join('');
-    return `<div class="fsec"><div class="fsec-hdr" onclick="EDS.toggle('fs-flat')">Variables<span class="fchev">▾</span></div><div class="fsec-body" id="fs-flat-b">${fields}</div></div>`;
+
+    if (flatKeys.length > 0) {
+      const fields = flatKeys.map(k => EDS.buildField(k, schema[k], k)).join('');
+      html += `<div class="fsec"><div class="fsec-hdr" onclick="EDS.toggle('fs-flat')">Variables Base<span class="fchev">▾</span></div><div class="fsec-body" id="fs-flat-b">${fields}</div></div>`;
+    }
+
+    return html;
   },
   buildField(key, def, path) {
     if (!def || typeof def !== 'object') return '';
@@ -248,7 +257,17 @@ const EDS = {
                     <button class="btn btn-sm" onclick="EDS.expandBlock(${i})" style="padding:2px 8px;font-size:11px;background:#374151;border:none;color:#A3A3A3" title="Expandir / Comprimir editor">⤢</button>
                     <button class="btn btn-sm" onclick="EDS.moveTplBlock(${i},-1)" style="padding:2px 6px" title="Subir">↑</button>
                     <button class="btn btn-sm" onclick="EDS.moveTplBlock(${i},1)" style="padding:2px 6px" title="Bajar">↓</button>
-                    <button class="btn btn-sm btn-danger" onclick="EDS.delTplBlock(${i})" style="padding:2px 6px" title="Eliminar">🗑️</button>
+                    <div style="position:relative;display:inline-block;margin-left:8px">
+                      <button class="btn btn-sm" onclick="EDS.toggleTokenDropdown(this)" style="padding:2px 8px;font-size:11px;background:#1E1B4B;border:1px solid #4338CA;color:#818CF8" title="Design Tokens">🎨 Tokens ▾</button>
+                      <div class="eds-token-dropdown" style="display:none;position:absolute;top:100%;right:0;width:200px;background:#1E1B4B;border:1px solid #4338CA;border-radius:8px;padding:8px;margin-top:6px;box-shadow:0 10px 25px rgba(0,0,0,0.5);z-index:9999;text-align:left">
+                          <div style="font-size:10px;text-transform:uppercase;color:#818CF8;font-weight:700;margin-bottom:6px;padding:0 4px">🎨 Colors</div>
+                          ${S.tokens && S.tokens.colors && S.tokens.colors.length > 0 ? S.tokens.colors.map(c => {
+      const vName = '--eds-color-' + c.name.trim().toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
+      return `<button onclick="EDS.insertDesignToken('color', '${vName}', 'tpl-ta-${i}')" style="display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:none;color:#E0E7FF;padding:6px;border-radius:6px;cursor:pointer;font-size:11px" onmouseover="this.style.background='rgba(67, 56, 202, 0.4)'" onmouseout="this.style.background='transparent'"><span style="width:12px;height:12px;border-radius:3px;background:${e(c.value)};border:1px solid rgba(255,255,255,0.2)"></span> ${e(c.name)}</button>`;
+    }).join('') : `<div style="padding:6px;font-size:10px;color:#6B7280">Sin colores.</div>`}
+                      </div>
+                    </div>
+                    <button class="btn btn-sm btn-danger" onclick="EDS.delTplBlock(${i})" style="padding:2px 6px;margin-left:8px" title="Eliminar">🗑️</button>
                 </div>
             </div>
             <textarea id="tpl-ta-${i}" class="code-area" style="border-radius:0;border:none;margin:0;min-height:200px;height:auto;font-size:12.5px;color:#e5e7eb;resize:vertical;line-height:1.55;tab-size:2;white-space:pre;font-family:ui-monospace,SFMono-Regular,monospace;padding:14px 16px" oninput="S.newBlock.tpl_blocks[${i}].html=this.value;EDS.syncHTML();EDS.autoGrow(this)">${e(b.html)}</textarea>
@@ -264,22 +283,27 @@ const EDS = {
   delTplBlock(i) { S.newBlock.tpl_blocks.splice(i, 1); EDS.renderCodeEditor(); EDS.syncHTML(); },
   addTplBlockHtml() { S.newBlock.tpl_blocks.push({ id: 'b_' + Date.now(), name: 'Sección HTML Libre', html: '<section>\n  \n</section>' }); EDS.renderCodeEditor(); EDS.syncHTML(); },
   showLibModal() { S._tplModalOpen = true; EDS.renderCodeEditor(); },
-  async insertBlockToTpl(blkId) {
+  async insertBlockToTpl(blkId, mode = 'shortcode') {
     try {
       const b = await req('/blocks/' + blkId);
       if (b) {
-        // Store the component's schema alongside the block so syncHTML can
-        // auto-import its variables without showing the "Nueva Variable" modal.
+        let finalHtml = '';
+        if (mode === 'html') {
+          finalHtml = b.content || '';
+        } else {
+          finalHtml = `[eds_component id="${b.id}"]`;
+        }
+
         S.newBlock.tpl_blocks.push({
           id: 'b_' + Date.now(),
-          name: b.name,
-          html: `[eds_component id="${b.id}"]`,
+          name: b.name + (mode === 'html' ? ' (HTML)' : ''),
+          html: finalHtml,
           blkSchema: b.schema || {}   // ← carries variable definitions
         });
         S._tplModalOpen = false;
         EDS.renderCodeEditor();
         EDS.syncHTML();
-        notify('✅ Componente insertado como bloque dinámico');
+        notify(mode === 'html' ? '✅ Componente insertado como HTML crudo' : '✅ Componente insertado como bloque dinámico');
       }
     } catch (e) { notify(e.message, 'err'); }
   },
@@ -348,6 +372,67 @@ const EDS = {
     ta.focus();
     ta.selectionStart = ta.selectionEnd = s + kf.length + 4;
   },
+  insertDesignToken(type, val, targetTextAreaId = null) {
+    const tid = targetTextAreaId || (S._activeTab === 'mobile' ? 'nb-code-mobile' : 'nb-code');
+    const ta = document.getElementById(tid);
+    if (!ta) return;
+    const s = ta.selectionStart, e = ta.selectionEnd;
+    const v = ta.value;
+
+    // Instead of raw var(...), we insert a full valid css snippet to make it easy to use inside inline styles.
+    const insertion = type === 'color' ? 'color: var(' + val + ')' : 'font-family: var(' + val + ')';
+    ta.value = v.substring(0, s) + insertion + v.substring(e);
+
+    if (!targetTextAreaId) {
+      if (S._activeTab === 'mobile') {
+        S.newBlock.content_mobile = ta.value;
+      } else {
+        S.newBlock.content = ta.value;
+      }
+    } else {
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    EDS.syncHTML();
+    ta.focus();
+    ta.selectionStart = ta.selectionEnd = s + insertion.length;
+
+    // Close dropdown if open
+    document.querySelectorAll('.eds-token-dropdown').forEach(d => d.style.display = 'none');
+  },
+  insertTypographyToken(baseVarName, targetTextAreaId = null) {
+    const tid = targetTextAreaId || (S._activeTab === 'mobile' ? 'nb-code-mobile' : 'nb-code');
+    const ta = document.getElementById(tid);
+    if (!ta) return;
+    const s = ta.selectionStart, e = ta.selectionEnd;
+    const v = ta.value;
+
+    const insertion = `font-family: var(${baseVarName}-font-family); font-weight: var(${baseVarName}-font-weight); font-size: var(${baseVarName}-font-size)`;
+    ta.value = v.substring(0, s) + insertion + v.substring(e);
+
+    if (!targetTextAreaId) {
+      if (S._activeTab === 'mobile') {
+        S.newBlock.content_mobile = ta.value;
+      } else {
+        S.newBlock.content = ta.value;
+      }
+    } else {
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    EDS.syncHTML();
+    ta.focus();
+    ta.selectionStart = ta.selectionEnd = s + insertion.length;
+
+    // Close dropdown if open
+    document.querySelectorAll('.eds-token-dropdown').forEach(d => d.style.display = 'none');
+  },
+  toggleTokenDropdown(btn) {
+    const dd = btn.nextElementSibling;
+    if (dd && dd.classList.contains('eds-token-dropdown')) {
+      dd.style.display = dd.style.display === 'none' ? 'block' : 'none';
+    }
+  },
   syncHTML() {
     try {
       let fullHTML = '';
@@ -397,7 +482,14 @@ const EDS = {
         (S.newBlock.tpl_blocks || []).forEach(blk => {
           if (blk.blkSchema && typeof blk.blkSchema === 'object') {
             Object.entries(blk.blkSchema).forEach(([k, v]) => {
-              if (!knownFromComponents[k]) knownFromComponents[k] = v;
+              if (!knownFromComponents[k]) {
+                knownFromComponents[k] = v;
+              }
+              // CRITICAL FIX: The var doesn't appear as {{k}} in the Template HTML, 
+              // it's hidden inside [eds_component]. We MUST force it into 'keys'
+              if (!keys.includes(k)) {
+                keys.push(k);
+              }
             });
           }
         });
@@ -476,8 +568,34 @@ const EDS = {
               <button class="btn btn-sm" id="btn-tab-mobile" onclick="EDS.switchEditorTab('mobile')" style="background:transparent;color:#9CA3AF;border:none">📱 Mobile HTML</button>
             </div>
             <div style="display:flex;gap:12px;align-items:center">
-                <button class="btn btn-sm" onclick="EDS.insertVarPrompt()" style="background:#4B5563;color:white;border:none;padding:4px 10px;font-size:11px" title="Insertar variable donde esté el cursor">+ Insertar Variable</button>
-                <div style="font-size:12px;border-left:1px solid #4B5563;padding-left:12px"><span style="color:#10B981;font-weight:600">✨ Variables en {{llaves}}</span></div>
+                
+                <div style="position:relative">
+                  <button class="btn btn-sm" onclick="EDS.toggleTokenDropdown(this)" style="background:#4B5563;color:white;border:none;padding:4px 10px;font-size:11px" title="Insertar Colors y Tipografías globales">🎨 Design Tokens ▾</button>
+                  <div class="eds-token-dropdown" style="display:none;position:absolute;top:100%;right:0;width:240px;background:#1E1B4B;border:1px solid #4338CA;border-radius:8px;padding:8px;margin-top:6px;box-shadow:0 10px 25px rgba(0,0,0,0.5);z-index:9999;max-height:300px;overflow-y:auto">
+                      <div style="font-size:10px;text-transform:uppercase;color:#818CF8;font-weight:700;margin-bottom:6px;padding:0 4px">🎨 Colors</div>
+                      ${S.tokens && S.tokens.colors && S.tokens.colors.length > 0 ? S.tokens.colors.map(c => {
+      let cleanName = c.name.trim().toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
+      if (!cleanName.startsWith('-')) cleanName = '-' + cleanName;
+      const vName = '--eds-color' + cleanName;
+      return `<button onclick="EDS.insertDesignToken('color', '${vName}')" style="display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:none;color:#E0E7FF;padding:6px;border-radius:6px;cursor:pointer;font-size:11px" onmouseover="this.style.background='rgba(67, 56, 202, 0.4)'" onmouseout="this.style.background='transparent'"><span style="width:12px;height:12px;border-radius:3px;background:${e(c.value)};border:1px solid rgba(255,255,255,0.2)"></span> ${e(c.name)}</button>`;
+    }).join('') : `<div style="padding:6px;font-size:10px;color:#6B7280;margin-bottom:8px">No hay colores.</div>`}
+                      
+                      <div style="font-size:10px;text-transform:uppercase;color:#818CF8;font-weight:700;margin-top:12px;margin-bottom:6px;padding:0 4px">🔤 Typography</div>
+                      ${S.tokens && S.tokens.typography && S.tokens.typography.length > 0 ? S.tokens.typography.map(t => {
+      let cleanName = (t.name || t.family).trim().toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
+      if (!cleanName.startsWith('-')) cleanName = '-' + cleanName;
+      const vName = '--eds-typography' + cleanName;
+      const sizeStr = t.size ? `, ${e(t.size)}` : '';
+      return `<button onclick="EDS.insertTypographyToken('${vName}')" style="display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;background:transparent;border:none;color:#E0E7FF;padding:6px;border-radius:6px;cursor:pointer;font-size:11px" onmouseover="this.style.background='rgba(67, 56, 202, 0.4)'" onmouseout="this.style.background='transparent'">
+        <span style="font-weight:600">${e(t.name || t.family)}</span>
+        <span style="color:#A5B4FC;font-size:9.5px">${e(t.family)} - ${e(t.weight)}${sizeStr}</span>
+      </button>`;
+    }).join('') : `<div style="padding:6px;font-size:10px;color:#6B7280">No hay tipografías.</div>`}
+                  </div>
+                </div>
+
+                <button class="btn btn-sm" onclick="EDS.insertVarPrompt()" style="background:#4B5563;color:white;border:none;padding:4px 10px;font-size:11px" title="Insertar variable local de componente donde esté el cursor">+ Insertar Variable</button>
+                <div style="font-size:12px;border-left:1px solid #4B5563;padding-left:12px"><span style="color:#10B981;font-weight:600">✨ {{llaves}}</span></div>
             </div>
         </div>
         <textarea id="nb-code" class="code-area" style="border-radius:0;margin:0;background:transparent;box-shadow:none;border:none;min-height:320px;height:auto;flex:1;width:100%;resize:vertical;padding:16px;font-size:12.5px;color:#e5e7eb;line-height:1.55;tab-size:2;white-space:pre;font-family:ui-monospace,SFMono-Regular,monospace" oninput="S.newBlock.content=this.value;EDS.syncHTML();EDS.autoGrow(this)" placeholder="<div>Tu HTML aquí...</div>">${e(nb.content)}</textarea>
@@ -502,8 +620,9 @@ const EDS = {
             ${S.blks.map(b => `<div class="bcard">
               <div class="bcard-prev">${b.preview_url ? `<img src="${e(b.preview_url)}" style="width:100%;height:100%;object-fit:cover">` : `<span style="font-size:46px">${e(b.icon || '🧩')}</span>`}</div>
               <div class="bcard-body" style="background:white;padding:14px;"><div class="bcard-name">${e(b.name)}</div><div class="bcard-desc">${e(b.description || '')}</div></div>
-              <div class="bcard-foot" style="background:#FAFAFA">
-                <button class="btn btn-sm btn-p" onclick="EDS.insertBlockToTpl('${e(b.id)}')">➕ Insertar en Template</button>
+              <div class="bcard-foot" style="background:#FAFAFA;display:flex;gap:8px">
+                <button class="btn btn-sm btn-p" style="flex:1" onclick="EDS.insertBlockToTpl('${e(b.id)}', 'shortcode')" title="Insertar como shortcode dinámico">➕ Shortcode</button>
+                <button class="btn btn-sm" style="flex:1;background:#4B5563;color:white;border:none" onclick="EDS.insertBlockToTpl('${e(b.id)}', 'html')" title="Insertar el código HTML crudo">➕ HTML Crudo</button>
               </div>
             </div>`).join('')}
           </div>
@@ -545,6 +664,159 @@ const EDS = {
         }
       }
     }, 80);
+  },
+  renderTokens() {
+    const b = document.getElementById('eds-body');
+    if (!S.tokens.typography) S.tokens.typography = [];
+    const colors = S.tokens.colors;
+    const typography = S.tokens.typography;
+
+    window._addTokenColor = () => {
+      S.tokens.colors.push({ name: 'Nuevo Color', value: '#10B981' });
+      EDS.renderTokens();
+    };
+    window._removeTokenColor = (idx) => {
+      S.tokens.colors.splice(idx, 1);
+      EDS.renderTokens();
+    };
+
+    window._addTokenTypography = () => {
+      S.tokens.typography.push({ name: 'Nueva Tipografía', family: 'Montserrat', weight: '400', size: '16px' });
+      EDS.renderTokens();
+    };
+    window._removeTokenTypography = (idx) => {
+      S.tokens.typography.splice(idx, 1);
+      EDS.renderTokens();
+    };
+
+    b.innerHTML = `
+      <div class="topbar" style="margin-bottom:24px;border-bottom:1px solid #E5E7EB;padding-bottom:16px">
+        <div>
+          <h2 style="margin:0;font-size:22px">✨ Design System</h2>
+          <p style="margin:4px 0 0;color:#6B7280;font-size:13px">Define Colors and Typography variables natively. These will be injected globally as CSS variables across all EDS pages.</p>
+        </div>
+        <button class="btn btn-p" onclick="EDS.saveTokens()">💾 Save Tokens</button>
+      </div>
+
+      <div class="eds-tokens-grid" style="display:flex;flex-direction:column;gap:32px">
+        <!-- COLORS COLLECTION -->
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <h3 style="margin:0;font-size:16px;display:flex;align-items:center;gap:8px;color:#111827"><span style="color:#10B981">🎨</span> Colors</h3>
+            <button class="btn btn-sm" onclick="window._addTokenColor()" style="background:#374151;color:#fff;border:none">+ Add Color</button>
+          </div>
+          
+          <div class="bcard" style="padding:0;overflow:hidden;border:1px solid #E5E7EB;border-radius:8px">
+            <table style="width:100%;border-collapse:collapse;text-align:left">
+              <thead>
+                <tr style="background:#F9FAFB;border-bottom:1px solid #E5E7EB">
+                  <th style="padding:12px 16px;font-weight:600;font-size:12px;color:#4B5563;width:50px"></th>
+                  <th style="padding:12px 16px;font-weight:600;font-size:12px;color:#4B5563">Name</th>
+                  <th style="padding:12px 16px;font-weight:600;font-size:12px;color:#4B5563;width:200px">Value (Hex/RGBA)</th>
+                  <th style="padding:12px 16px;font-weight:600;font-size:12px;color:#4B5563;width:250px">CSS Variable Preview</th>
+                  <th style="padding:12px 16px;width:50px"></th>
+                </tr>
+              </thead>
+              <tbody>
+                ${colors.length === 0 ? `<tr><td colspan="5" style="padding:24px;text-align:center;color:#6B7280;font-size:13px;background:#FFF">No colors defined yet. Add one to get started.</td></tr>` :
+        colors.map((c, i) => {
+          let cleanName = c.name.trim().toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
+          if (!cleanName.startsWith('-')) cleanName = '-' + cleanName;
+          const cssVar = '--eds-color' + cleanName;
+          return `
+                  <tr style="border-bottom:1px solid #E5E7EB;background:#FFFFFF">
+                    <td style="padding:12px 16px">
+                      <div style="width:28px;height:28px;border-radius:6px;background:${e(c.value)};border:1px solid rgba(0,0,0,0.1);box-shadow:inset 0 2px 4px rgba(0,0,0,0.05)"></div>
+                    </td>
+                    <td style="padding:12px 16px">
+                      <input class="inp" type="text" value="${e(c.name)}" placeholder="e.g. Brand Primary" oninput="S.tokens.colors[${i}].name=this.value; let cl=this.value.trim().toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-'); if(!cl.startsWith('-')) cl = '-' + cl; this.closest('tr').querySelector('.css-prev').textContent='--eds-color'+cl;" style="background:transparent;border-color:transparent;padding-left:0;font-size:13px;font-weight:500;width:100%;color:#111827">
+                    </td>
+                    <td style="padding:12px 16px">
+                      <div style="display:flex;align-items:center;gap:8px">
+                        <input type="color" value="${e(c.value.length === 7 ? c.value : '#000000')}" oninput="this.nextElementSibling.value=this.value; S.tokens.colors[${i}].value=this.value; this.closest('tr').querySelector('div').style.background=this.value" style="width:24px;height:24px;padding:0;border:none;border-radius:4px;cursor:pointer;background:transparent">
+                        <input class="inp" type="text" value="${e(c.value)}" oninput="S.tokens.colors[${i}].value=this.value; this.previousElementSibling.value=this.value.length === 7 ? this.value : '#000000'; this.closest('tr').querySelector('div').style.background=this.value" style="font-family:monospace;font-size:12px;background:#F9FAFB;color:#374151;border:1px solid #E5E7EB;width:120px">
+                      </div>
+                    </td>
+                    <td style="padding:12px 16px">
+                      <code class="css-prev" style="background:#ECFDF5;color:#059669;padding:4px 8px;border-radius:4px;font-size:11px;border:1px solid #A7F3D0">${e(cssVar)}</code>
+                    </td>
+                    <td style="padding:12px 16px;text-align:right">
+                      <button class="btn btn-sm btn-danger" onclick="window._removeTokenColor(${i})" style="padding:4px 8px" title="Remove Color">✕</button>
+                    </td>
+                  </tr>
+                `}).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <!-- TYPOGRAPHY COLLECTION -->
+        <div style="margin-top:24px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <h3 style="margin:0;font-size:16px;display:flex;align-items:center;gap:8px;color:#111827"><span style="color:#6366f1">🔤</span> Typography</h3>
+            <button class="btn btn-sm" onclick="window._addTokenTypography()" style="background:#374151;color:#fff;border:none">+ Add Typography</button>
+          </div>
+          
+          <div class="bcard" style="padding:0;overflow:hidden;border:1px solid #E5E7EB;border-radius:8px">
+            <table style="width:100%;border-collapse:collapse;text-align:left">
+              <thead>
+                <tr style="background:#F9FAFB;border-bottom:1px solid #E5E7EB">
+                  <th style="padding:12px 16px;font-weight:600;font-size:12px;color:#4B5563">Name</th>
+                  <th style="padding:12px 16px;font-weight:600;font-size:12px;color:#4B5563;width:200px">Font Family</th>
+                  <th style="padding:12px 16px;font-weight:600;font-size:12px;color:#4B5563;width:130px">Font Weight</th>
+                  <th style="padding:12px 16px;font-weight:600;font-size:12px;color:#4B5563;width:120px">Font Size</th>
+                  <th style="padding:12px 16px;font-weight:600;font-size:12px;color:#4B5563;width:200px">CSS Inline Preview</th>
+                  <th style="padding:12px 16px;width:50px"></th>
+                </tr>
+              </thead>
+              <tbody>
+                ${typography.length === 0 ? `<tr><td colspan="6" style="padding:24px;text-align:center;color:#6B7280;font-size:13px;background:#FFF">No typography items defined yet. Add one to get started.</td></tr>` :
+        typography.map((t, i) => {
+          let cleanName = (t.name || t.family).trim().toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
+          if (!cleanName.startsWith('-')) cleanName = '-' + cleanName;
+          const vName = '--eds-typography' + cleanName;
+          return `
+                  <tr style="border-bottom:1px solid #E5E7EB;background:#FFFFFF">
+                    <td style="padding:12px 16px">
+                      <input class="inp" type="text" value="${e(t.name || t.family)}" placeholder="e.g. Heading Font" oninput="S.tokens.typography[${i}].name=this.value" style="background:transparent;border-color:transparent;padding-left:0;font-size:13px;font-weight:500;width:100%;color:#111827">
+                    </td>
+                    <td style="padding:12px 16px">
+                      <input class="inp" type="text" value="${e(t.family)}" placeholder="e.g. Montserrat" oninput="S.tokens.typography[${i}].family=this.value;" style="font-family:monospace;font-size:12px;background:#F9FAFB;color:#374151;border:1px solid #E5E7EB;width:100%">
+                    </td>
+                    <td style="padding:12px 16px">
+                      <select class="inp" onchange="S.tokens.typography[${i}].weight=this.value;" style="font-family:monospace;font-size:12px;background:#F9FAFB;color:#374151;border:1px solid #E5E7EB;width:100%">
+                        <option value="100" ${t.weight === '100' ? 'selected' : ''}>100 Thin</option>
+                        <option value="300" ${t.weight === '300' ? 'selected' : ''}>300 Light</option>
+                        <option value="400" ${t.weight === '400' ? 'selected' : ''}>400 Normal</option>
+                        <option value="500" ${t.weight === '500' ? 'selected' : ''}>500 Medium</option>
+                        <option value="600" ${t.weight === '600' ? 'selected' : ''}>600 Semibold</option>
+                        <option value="700" ${t.weight === '700' ? 'selected' : ''}>700 Bold</option>
+                        <option value="800" ${t.weight === '800' ? 'selected' : ''}>800 Extra</option>
+                        <option value="900" ${t.weight === '900' ? 'selected' : ''}>900 Black</option>
+                      </select>
+                    </td>
+                    <td style="padding:12px 16px">
+                      <input class="inp" type="text" value="${e(t.size || '')}" placeholder="16px, 1.2rem..." oninput="S.tokens.typography[${i}].size=this.value;" style="font-family:monospace;font-size:12px;background:#F9FAFB;color:#374151;border:1px solid #E5E7EB;width:100%">
+                    </td>
+                    <td style="padding:12px 16px">
+                      <div class="css-prev" style="background:#EEF2FF;color:#4F46E5;padding:4px 8px;border-radius:4px;font-size:10px;font-family:monospace;border:1px solid #C7D2FE">
+                        font-family: var(${vName}-font-family);<br>
+                        font-weight: var(${vName}-font-weight);<br>
+                        font-size: var(${vName}-font-size)
+                      </div>
+                    </td>
+                    <td style="padding:12px 16px;text-align:right">
+                      <button class="btn btn-sm btn-danger" onclick="window._removeTokenTypography(${i})" style="padding:4px 8px" title="Remove Typography">✕</button>
+                    </td>
+                  </tr>
+                `}).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+      </div>
+    `;
   },
   renderSchemaRows() {
     try {
@@ -873,6 +1145,29 @@ const views = {
       </div>`;
     } catch (ex) { b.innerHTML = `<div class="loading" style="color:#EF4444">${e(ex.message)}</div>`; }
   },
+  async tokens() {
+    const b = document.getElementById('eds-body');
+    b.innerHTML = '<div class="loading"><span class="spin"></span> Cargando...</div>';
+    document.getElementById('eds-top-actions').innerHTML = '';
+
+    try {
+      const cfg = await req('/settings/tokens');
+      S.tokens = {
+        colors: cfg.colors || [],
+        typography: cfg.typography || []
+      };
+
+      EDS.renderTokens();
+    } catch (ex) {
+      if (ex.message.includes('No route')) {
+        // Backend not implemented yet, fallback to empty
+        S.tokens = { colors: [], typography: [] };
+        EDS.renderTokens();
+      } else {
+        b.innerHTML = `<div class="loading" style="color:#EF4444">${e(ex.message)}</div>`;
+      }
+    }
+  },
   api() {
     const b = document.getElementById('eds-body');
     document.getElementById('eds-top-actions').innerHTML = '';
@@ -1027,6 +1322,7 @@ const views = {
 EDS.fc = (cat, btn) => { document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('on')); btn.classList.add('on'); const l = cat ? S.blks.filter(b => b.category === cat) : S.blks; document.getElementById('blk-grid').innerHTML = rcards(l); };
 EDS.quickCreate = (id, type, name) => { S.base = { id, type, name }; EDS.openEditor(); S.step = 1; EDS.renderStep(); setTimeout(() => { document.querySelectorAll('.pc').forEach(c => { if (c.querySelector('.pc-name')?.textContent === name) c.classList.add('sel'); }); }, 80); };
 EDS.saveTracking = async () => { try { await req('/settings/tracking', 'PUT', S.trackingCfg); notify('✅ Configuración de tracking guardada.'); } catch (ex) { notify(ex.message, 'err'); } };
+EDS.saveTokens = async () => { try { const btn = document.querySelector('button[onclick="EDS.saveTokens()"]'); if (btn) { btn.textContent = '⏳ Guardando...'; btn.disabled = true; } await req('/settings/tokens', 'PUT', S.tokens); notify('✨ Design Tokens guardados con éxito.'); if (btn) { btn.textContent = '💾 Save Tokens'; btn.disabled = false; } } catch (ex) { notify(ex.message, 'err'); } };
 
 const rcards = (blks) => !blks.length ? `<div class="empty"><div class="empty-ico">📭</div><h3>Sin componentes</h3><button class="btn btn-p" onclick="EDS.openBlockCreator()">+ Crear uno</button></div>` : blks.map(b => `
   <div class="bcard">

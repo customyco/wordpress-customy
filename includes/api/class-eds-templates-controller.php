@@ -115,13 +115,26 @@ class EDS_Templates_Controller extends EDS_REST_Controller
             }
         }
 
+        $tpl_blocks = $template['schema']['tpl_blocks'] ?? [];
+        if (!empty($tpl_blocks) && is_array($tpl_blocks)) {
+            $blocks_registry = EDS_Plugin::instance()->blocks;
+            foreach ($tpl_blocks as &$block) {
+                if (!empty($block['html']) && preg_match('/\[eds_component\s+id=["\']([a-z0-9\-_]+)["\']\s*\]/', $block['html'], $matches)) {
+                    $comp = $blocks_registry->get_block($matches[1]);
+                    if ($comp && !empty($comp['schema'])) {
+                        $block['blkSchema'] = $comp['schema'];
+                    }
+                }
+            }
+        }
+
         return new WP_REST_Response([
             'id' => $template_id,
             'name' => $template['name'],
             'description' => $template['description'],
             'version' => $template['version'],
             'schema' => $template['schema']['variables'] ?? [],
-            'tpl_blocks' => $template['schema']['tpl_blocks'] ?? [],
+            'tpl_blocks' => $tpl_blocks,
             'content' => $content,
             'content_type' => $content_type,
         ], 200);
@@ -162,11 +175,114 @@ class EDS_Templates_Controller extends EDS_REST_Controller
             return $this->error('eds_write_fail', __('Could not write schema.json.', 'elementor-design-system'), 500);
         }
 
+        // ── Auto-propagate to all pages using this template ─────────────────
+        $propagation = $this->propagate_template_update($id);
+
         return new WP_REST_Response([
             'id' => $id,
             'name' => $meta['template_name'],
             'message' => __('Template saved successfully.', 'elementor-design-system'),
+            'pages_updated' => $propagation['count'],
+            'propagation_debug' => $propagation['debug'],
         ], 200);
+    }
+
+    /**
+     * When a template is updated, find all pages created from it
+     * and regenerate them automatically.
+     *
+     * @return array{count: int, debug: string[]} Number of pages updated + debug log
+     */
+    private function propagate_template_update(string $template_id): array
+    {
+        $debug = [];
+        $plugin = EDS_Plugin::instance();
+
+        // ── CRITICAL: Reload registry so we read the freshly saved data ────
+        $plugin->templates->reload();
+
+        $debug[] = "Template '{$template_id}' loaded.";
+
+        global $wpdb;
+        $table = $wpdb->prefix . 'eds_pages';
+        $updated = 0;
+
+        $page_ids_done = [];
+        $table_exists = $wpdb->get_var("SHOW TABLES LIKE '{$table}'");
+
+        // Strategy A: Check eds_pages table
+        if ($table_exists) {
+            $pages = $wpdb->get_results(
+                $wpdb->prepare("SELECT post_id, variables FROM {$table} WHERE template_id = %s", $template_id),
+                ARRAY_A
+            );
+
+            if (!empty($pages)) {
+                foreach ($pages as $page_row) {
+                    $post_id = (int) $page_row['post_id'];
+                    $page_ids_done[$post_id] = true;
+                    $post = get_post($post_id);
+                    if (!$post || $post->post_status === 'trash') {
+                        continue;
+                    }
+                    $variables = json_decode($page_row['variables'], true) ?? [];
+                    try {
+                        $result = $plugin->creator->update($post_id, $variables);
+                        if (!is_wp_error($result)) {
+                            $updated++;
+                            $debug[] = "Page {$post_id}: UPDATED OK ✓ (from eds_pages)";
+                        } else {
+                            $debug[] = "Page {$post_id}: WP_Error: " . $result->get_error_message();
+                        }
+                    } catch (\Throwable $e) {
+                        $debug[] = "Page {$post_id}: EXCEPTION: " . $e->getMessage();
+                    }
+                }
+            }
+        }
+
+        // Strategy B: Find pages by _eds_template meta
+        $meta_pages = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT p.ID FROM {$wpdb->posts} p
+                 INNER JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id
+                 WHERE pm.meta_key = '_eds_template' AND pm.meta_value = %s
+                 AND p.post_status != 'trash'",
+                $template_id
+            ),
+            ARRAY_A
+        );
+
+        if (!empty($meta_pages)) {
+            foreach ($meta_pages as $meta_row) {
+                $post_id = (int) $meta_row['ID'];
+                if (isset($page_ids_done[$post_id]))
+                    continue;
+
+                $variables = [];
+                $stored_vars = get_post_meta($post_id, '_eds_variables', true);
+                if (!empty($stored_vars) && is_string($stored_vars)) {
+                    $variables = json_decode($stored_vars, true) ?? [];
+                }
+
+                try {
+                    $result = $plugin->creator->update($post_id, $variables);
+                    if (!is_wp_error($result)) {
+                        $updated++;
+                        $page_ids_done[$post_id] = true;
+                        $debug[] = "Page {$post_id}: UPDATED OK ✓ (from _eds_template meta)";
+                    } else {
+                        $debug[] = "Page {$post_id}: WP_Error: " . $result->get_error_message();
+                    }
+                } catch (\Throwable $e) {
+                    $debug[] = "Page {$post_id}: EXCEPTION: " . $e->getMessage();
+                }
+            }
+        }
+
+        $debug[] = "Done. Updated {$updated} page(s).";
+        error_log('EDS TEMPLATE PROPAGATE: ' . implode(' | ', $debug));
+        return ['count' => $updated, 'debug' => $debug];
     }
 
     /** GET /eds/v1/templates/{id}/schema */
@@ -180,6 +296,25 @@ class EDS_Templates_Controller extends EDS_REST_Controller
         }
 
         $schema = apply_filters('eds_template_schema', $template['schema']['variables'] ?? [], $template_id);
+
+        // Aggregate embedded component schemas so pages can inject them
+        $tpl_blocks = $template['schema']['tpl_blocks'] ?? [];
+        if (!empty($tpl_blocks) && is_array($tpl_blocks)) {
+            $blocks_registry = EDS_Plugin::instance()->blocks;
+            foreach ($tpl_blocks as $block) {
+                if (!empty($block['html']) && preg_match('/\[eds_component\s+id=["\']([a-z0-9\-_]+)["\']\s*\]/', $block['html'], $matches)) {
+                    $comp = $blocks_registry->get_block($matches[1]);
+                    if ($comp && !empty($comp['schema'])) {
+                        // Merge the component's variables into the main schema
+                        foreach ($comp['schema'] as $v_key => $v_def) {
+                            if (!isset($schema[$v_key])) {
+                                $schema[$v_key] = $v_def;
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
         return new WP_REST_Response([
             'template_id' => $template_id,
