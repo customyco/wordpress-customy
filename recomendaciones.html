@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisis de Seguridad - Elementor Design System v1.0.0</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 18mm 15mm;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 11pt;
+            line-height: 1.55;
+            color: #1a1a1a;
+            max-width: 210mm;
+            margin: 0 auto;
+            padding: 20px 30px;
+            background: #fff;
+        }
+
+        h1 {
+            font-size: 20pt;
+            color: #1a1a2e;
+            margin-bottom: 4px;
+            border-bottom: 3px solid #e94560;
+            padding-bottom: 8px;
+        }
+
+        h2 {
+            font-size: 15pt;
+            color: #1a1a2e;
+            margin-top: 28px;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 4px;
+            page-break-after: avoid;
+        }
+
+        h3 {
+            font-size: 12pt;
+            color: #0f3460;
+            margin-top: 20px;
+            margin-bottom: 6px;
+            page-break-after: avoid;
+        }
+
+        h4 {
+            font-size: 11pt;
+            color: #333;
+            margin-top: 14px;
+            margin-bottom: 4px;
+        }
+
+        p {
+            margin-bottom: 8px;
+        }
+
+        .meta {
+            color: #666;
+            font-size: 10pt;
+            margin-bottom: 18px;
+        }
+
+        .meta span {
+            display: inline-block;
+            margin-right: 20px;
+        }
+
+        
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 4px;
+            font-size: 9pt;
+            font-weight: 700;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-critical {
+            background: #d32f2f;
+        }
+
+        .badge-high {
+            background: #e65100;
+        }
+
+        .badge-medium {
+            background: #f9a825;
+            color: #333;
+        }
+
+        .badge-low {
+            background: #1565c0;
+        }
+
+        
+
+        /* Summary cards */
+        .summary-grid {
+            display: flex;
+            gap: 12px;
+            margin: 14px 0 20px;
+            flex-wrap: wrap;
+        }
+
+        .summary-card {
+            flex: 1;
+            min-width: 100px;
+            text-align: center;
+            padding: 12px 8px;
+            border-radius: 8px;
+            color: #fff;
+        }
+
+        .summary-card .num {
+            font-size: 26pt;
+            font-weight: 800;
+        }
+
+        .summary-card .lbl {
+            font-size: 9pt;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: .9;
+        }
+
+        .sc-crit {
+            background: #d32f2f;
+        }
+
+        .sc-high {
+            background: #e65100;
+        }
+
+        .sc-med {
+            background: #f9a825;
+            color: #333;
+        }
+
+        .sc-low {
+            background: #1565c0;
+        }
+
+        .sc-total {
+            background: #1a1a2e;
+        }
+
+        
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0 16px;
+            font-size: 10pt;
+        }
+
+        th {
+            background: #1a1a2e;
+            color: #fff;
+            padding: 7px 8px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 6px 8px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tr:nth-child(even) td {
+            background: #f8f8fa;
+        }
+
+        tr:hover td {
+            background: #eef0f5;
+        }
+
+        
+
+        /* Code */
+        pre {
+            background: #1e1e2e;
+            color: #cdd6f4;
+            padding: 12px 14px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-size: 9pt;
+            line-height: 1.45;
+            margin: 8px 0 12px;
+            page-break-inside: avoid;
+        }
+
+        code {
+            font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+        }
+
+        p code,
+        li code,
+        td code {
+            background: #eef0f5;
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-size: 9.5pt;
+            color: #d32f2f;
+        }
+
+        
+
+        /* Vuln card */
+        .vuln {
+            border-left: 4px solid #ccc;
+            padding: 10px 14px;
+            margin: 12px 0;
+            background: #fafafa;
+            border-radius: 0 6px 6px 0;
+            page-break-inside: avoid;
+        }
+
+        .vuln-critical {
+            border-color: #d32f2f;
+            background: #fef2f2;
+        }
+
+        .vuln-high {
+            border-color: #e65100;
+            background: #fff8f0;
+        }
+
+        .vuln-medium {
+            border-color: #f9a825;
+            background: #fffde7;
+        }
+
+        .vuln-low {
+            border-color: #1565c0;
+            background: #f0f4ff;
+        }
+
+        .vuln h3 {
+            margin-top: 0;
+        }
+
+        .vuln .file {
+            font-size: 9pt;
+            color: #666;
+            font-family: monospace;
+        }
+
+        
+
+        /* Lists */
+        ul,
+        ol {
+            margin: 6px 0 10px 20px;
+        }
+
+        li {
+            margin-bottom: 4px;
+        }
+
+        
+
+        /* Priority table special */
+        .prio-table td:first-child {
+            font-weight: 700;
+            text-align: center;
+        }
+
+        
+
+        /* Positive section */
+        .positive {
+            background: #e8f5e9;
+            border-left: 4px solid #43a047;
+            padding: 10px 14px;
+            border-radius: 0 6px 6px 0;
+            margin: 12px 0;
+        }
+
+        .positive h3 {
+            color: #2e7d32;
+            margin-top: 0;
+        }
+
+        
+        /* Print styles */
+        @media print {
+            body {
+                padding: 0;
+                font-size: 10pt;
+            }
+
+            .vuln,
+            pre {
+                page-break-inside: avoid;
+            }
+
+            h2 {
+                page-break-after: avoid;
+            }
+
+            .summary-grid {
+                page-break-inside: avoid;
+            }
+
+            .no-print {
+                display: none;
+            }
+        }
+
+        
+
+        /* Print button */
+        .print-btn {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            background: #1a1a2e;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11pt;
+            z-index: 999;
+        }
+
+        .print-btn:hover {
+            background: #e94560;
+        }
+
+        @media print {
+            .print-btn {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    
+    <button class="print-btn no-print" onclick="window.print()">Guardar como PDF</button>
+    
+    <h1>Analisis de Seguridad: Elementor Design System (EDS) v1.0.0</h1>
+    <div class="meta">
+        <span><strong>Fecha:</strong> 2026-02-25</span>
+        <span><strong>Plugin:</strong> EDS v1.0.0</span>
+        <span><strong>Alcance:</strong> Revision completa del codigo fuente</span>
+    </div>
+    
+    <!-- ══════════════════════════════════════════════════════════════ -->
+    <h2>Resumen Ejecutivo</h2>
+    <p>Se identificaron <strong>14 vulnerabilidades</strong> en total. Las mas graves permiten ejecucion de scripts
+        arbitrarios (Stored XSS), inyeccion de codigo JavaScript y evasion de autenticacion.</p>
+    
+    <div class="summary-grid">
+        <div class="summary-card sc-crit">
+            <div class="num">3</div>
+            <div class="lbl">Criticas</div>
+        </div>
+        <div class="summary-card sc-high">
+            <div class="num">4</div>
+            <div class="lbl">Altas</div>
+        </div>
+        <div class="summary-card sc-med">
+            <div class="num">5</div>
+            <div class="lbl">Medias</div>
+        </div>
+        <div class="summary-card sc-low">
+            <div class="num">2</div>
+            <div class="lbl">Bajas</div>
+        </div>
+        <div class="summary-card sc-total">
+            <div class="num">14</div>
+            <div class="lbl">Total</div>
+        </div>
+    </div>
+    
+    <!-- ══════════════════════════════════════════════════════════════ -->
+    <h2>Tabla Resumen de Vulnerabilidades</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Vulnerabilidad</th>
+                <th>Severidad</th>
+                <th>OWASP</th>
+                <th>Archivo</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>1</td>
+                <td>Stored XSS via Custom Script</td>
+                <td><span class="badge badge-critical">Critica</span></td>
+                <td>A03</td>
+                <td><code>class-eds-plugin.php:313</code></td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>Debug Endpoint Publico</td>
+                <td><span class="badge badge-critical">Critica</span></td>
+                <td>A01</td>
+                <td><code>class-eds-plugin.php:230</code></td>
+            </tr>
+            <tr>
+                <td>3</td>
+                <td>Stored XSS via Shortcode</td>
+                <td><span class="badge badge-critical">Critica</span></td>
+                <td>A03</td>
+                <td><code>class-eds-plugin.php:751</code></td>
+            </tr>
+            <tr>
+                <td>4</td>
+                <td>API Key = Admin</td>
+                <td><span class="badge badge-high">Alta</span></td>
+                <td>A01</td>
+                <td><code>class-eds-rest-controller.php:34</code></td>
+            </tr>
+            <tr>
+                <td>5</td>
+                <td>Escritura Arbitraria Archivos</td>
+                <td><span class="badge badge-high">Alta</span></td>
+                <td>A03</td>
+                <td><code>eds-templates-controller.php:163</code></td>
+            </tr>
+            <tr>
+                <td>6</td>
+                <td>Permisos Insuficientes</td>
+                <td><span class="badge badge-high">Alta</span></td>
+                <td>A01</td>
+                <td><code>class-eds-plugin.php:183</code></td>
+            </tr>
+            <tr>
+                <td>7</td>
+                <td>SSRF via Media Upload</td>
+                <td><span class="badge badge-high">Alta</span></td>
+                <td>A10</td>
+                <td><code>class-eds-media-handler.php:46</code></td>
+            </tr>
+            <tr>
+                <td>8</td>
+                <td>Sin Rate Limiting API Key</td>
+                <td><span class="badge badge-medium">Media</span></td>
+                <td>A07</td>
+                <td><code>class-eds-rest-controller.php:40</code></td>
+            </tr>
+            <tr>
+                <td>9</td>
+                <td>KSES Bypass Global</td>
+                <td><span class="badge badge-medium">Media</span></td>
+                <td>A05</td>
+                <td><code>class-eds-plugin.php:130</code></td>
+            </tr>
+            <tr>
+                <td>10</td>
+                <td>Info Sensible en Logs</td>
+                <td><span class="badge badge-medium">Media</span></td>
+                <td>A09</td>
+                <td><code>class-eds-page-creator.php:72</code></td>
+            </tr>
+            <tr>
+                <td>11</td>
+                <td>Archivos Debug en Prod</td>
+                <td><span class="badge badge-medium">Media</span></td>
+                <td>A05</td>
+                <td><code>extract.php, inspect_73.php</code></td>
+            </tr>
+            <tr>
+                <td>12</td>
+                <td>Sanitizacion Insuficiente</td>
+                <td><span class="badge badge-medium">Media</span></td>
+                <td>A03</td>
+                <td><code>eds-pages-controller.php:313</code></td>
+            </tr>
+            <tr>
+                <td>13</td>
+                <td>IDs Predecibles</td>
+                <td><span class="badge badge-low">Baja</span></td>
+                <td>A02</td>
+                <td><code>class-eds-variable-engine.php:54</code></td>
+            </tr>
+            <tr>
+                <td>14</td>
+                <td>API Key Sin Hash</td>
+                <td><span class="badge badge-low">Baja</span></td>
+                <td>A02</td>
+                <td><code>class-eds-plugin.php:249</code></td>
+            </tr>
+        </tbody>
+    </table>
+    
+    <!-- ══════════════════════════════════════════════════════════════ -->
+    <h2>Vulnerabilidades Criticas</h2>
+    
+    <!-- ── CRITICA #1 ─────────────────────────────────────────────── -->
+    <div class="vuln vuln-critical">
+        <h3><span class="badge badge-critical">Critica</span> #1 &mdash; Stored XSS via Custom Tracking Script</h3>
+        <p class="file">includes/class-eds-plugin.php:313-314 &bull; CVSS ~9.0</p>
+        <p><strong>Problema:</strong> El campo <code>custom.script</code> se guarda sin sanitizar y se inyecta como HTML
+            crudo en el frontend.</p>
+        
+        <h4>Codigo vulnerable</h4>
+        <pre><code>// save_tracking_settings() - linea 314
+'script' =&gt; $data['providers']['custom']['script'] ?? '', // SIN SANITIZAR
+
+// output_footer_tracking() - linea 572-573
+$html .= "\n&lt;!-- EDS Custom Script --&gt;\n" . $custom['script'] . "\n";</code></pre>
+        
+        <p><strong>Impacto:</strong> Un usuario con permiso <code>edit_pages</code> (Editor) puede inyectar JavaScript
+            malicioso ejecutado en todos los visitantes.</p>
+        
+        <h4>Correccion A &mdash; Restringir permisos (lineas 183, 188)</h4>
+        <pre><code>// ANTES:
+'permission_callback' =&gt; fn() =&gt; current_user_can('edit_pages'),
+
+// DESPUES (ambos callbacks GET y POST del endpoint /settings/tracking):
+'permission_callback' =&gt; fn() =&gt; current_user_can('manage_options'),</code></pre>
+        
+        <h4>Correccion B &mdash; Sanitizar custom.script (linea 314)</h4>
+        <pre><code>// ANTES:
+'script' =&gt; $data['providers']['custom']['script'] ?? '',
+
+// DESPUES:
+'script' =&gt; current_user_can('unfiltered_html')
+? ($data['providers']['custom']['script'] ?? '')
+: wp_kses(
+$data['providers']['custom']['script'] ?? '',
+[
+'script' =&gt; ['src' =&gt; true, 'async' =&gt; true,
+'defer' =&gt; true, 'type' =&gt; true, 'id' =&gt; true],
+'noscript' =&gt; [],
+]
+),</code></pre>
+        
+        <h4>Correccion C &mdash; Validar IDs de GTM y Meta Pixel (lineas 302, 306)</h4>
+        <pre><code>// GTM container_id: debe coincidir con GTM-XXXXXXX
+'container_id' =&gt; preg_match('/^GTM-[A-Z0-9]+$/',
+$data['providers']['gtm']['container_id'] ?? '')
+? $data['providers']['gtm']['container_id'] : '',
+
+// Meta pixel_id: debe ser numerico
+'pixel_id' =&gt; preg_match('/^\d+$/',
+$data['providers']['meta_pixel']['pixel_id'] ?? '')
+? $data['providers']['meta_pixel']['pixel_id'] : '',</code></pre>
+    </div>
+    
+    <!-- ── CRITICA #2 ─────────────────────────────────────────────── -->
+    <div class="vuln vuln-critical">
+        <h3><span class="badge badge-critical">Critica</span> #2 &mdash; Debug Endpoint Publico sin Autenticacion</h3>
+        <p class="file">includes/class-eds-plugin.php:216-232 &bull; CVSS ~7.5</p>
+        <p><strong>Problema:</strong> El endpoint <code>/eds/v1/debug-kit</code> usa
+            <code>'permission_callback' =&gt; '__return_true'</code>, exponiendo la configuracion de Elementor a
+            cualquier visitante.
+        </p>
+        
+        <h4>Correccion &mdash; Eliminar el endpoint completo (lineas 216-232)</h4>
+        <pre><code>// ELIMINAR todo este bloque:
+register_rest_route('eds/v1', '/debug-kit', [ ... ]);
+
+// Si es necesario mantenerlo para desarrollo:
+'permission_callback' =&gt; fn() =&gt; current_user_can('manage_options')
+&amp;&amp; defined('WP_DEBUG') &amp;&amp; WP_DEBUG</code></pre>
+    </div>
+    
+    <!-- ── CRITICA #3 ─────────────────────────────────────────────── -->
+    <div class="vuln vuln-critical">
+        <h3><span class="badge badge-critical">Critica</span> #3 &mdash; Stored XSS via Component Shortcode</h3>
+        <p class="file">includes/class-eds-plugin.php:702-758 &bull; CVSS ~8.5</p>
+        <p><strong>Problema:</strong> Las variables se inyectan en el contenido de componentes sin escapar.</p>
+        
+        <h4>Correccion A &mdash; Escapar variables (lineas 746-752)</h4>
+        <pre><code>// ANTES:
+if (is_array($val)) {
+$replace[] = '';
+} else {
+$replace[] = (string) $val;
+}
+
+// DESPUES:
+if (is_array($val)) {
+$replace[] = '';
+} else {
+$replace[] = esc_html((string) $val);
+}</code></pre>
+        
+        <h4>Correccion B &mdash; Sanitizar HTML final (linea 758)</h4>
+        <pre><code>// ANTES:
+return $content;
+
+// DESPUES:
+return wp_kses_post($content);</code></pre>
+    </div>
+    
+    <!-- ══════════════════════════════════════════════════════════════ -->
+    <h2>Vulnerabilidades Altas</h2>
+    
+    <!-- ── ALTA #4 ────────────────────────────────────────────────── -->
+    <div class="vuln vuln-high">
+        <h3><span class="badge badge-high">Alta</span> #4 &mdash; API Key Equivale a Admin</h3>
+        <p class="file">includes/api/class-eds-rest-controller.php:29-35</p>
+        <p><strong>Problema:</strong> La API key bypassa <code>manage_options</code>, otorgando permisos de
+            administrador.</p>
+        <h4>Correccion</h4>
+        <pre><code>// ANTES:
+public function check_admin_permission(WP_REST_Request $request): bool
+{
+if (current_user_can('manage_options')) { return true; }
+return $this-&gt;verify_api_key($request); // API key = admin
+}
+
+// DESPUES:
+public function check_admin_permission(WP_REST_Request $request): bool
+{
+return current_user_can('manage_options');
+}</code></pre>
+    </div>
+    
+    <!-- ── ALTA #5 ────────────────────────────────────────────────── -->
+    <div class="vuln vuln-high">
+        <h3><span class="badge badge-high">Alta</span> #5 &mdash; Escritura Arbitraria de Archivos via REST API</h3>
+        <p class="file">includes/api/class-eds-templates-controller.php:144-188 &bull;
+            class-eds-blocks-controller.php:137-183</p>
+        <p><strong>Problema:</strong> El campo <code>content</code> acepta HTML/JS arbitrario que se persiste en
+            archivos JSON sin sanitizar.</p>
+        
+        <h4>Correccion A &mdash; Validar contenido en save_template (lineas 161-164)</h4>
+        <pre><code>'content' =&gt; $this-&gt;sanitize_content(
+$request-&gt;get_param('content') ?? '',
+$request-&gt;get_param('content_type') ?? 'json'
+),
+'content_type' =&gt; in_array($request-&gt;get_param('content_type'),
+['json', 'html'], true)
+? $request-&gt;get_param('content_type') : 'json',</code></pre>
+        
+        <h4>Correccion B &mdash; Agregar metodos helper</h4>
+        <pre><code>private function sanitize_content(string $content, string $type): string
+{
+if ($type === 'json') {
+$decoded = json_decode($content, true);
+if (json_last_error() !== JSON_ERROR_NONE &amp;&amp; !empty($content)) {
+return '[]';
+}
+return $content;
+}
+return wp_kses_post($content);
+}
+
+private function sanitize_tpl_blocks(array $blocks): array
+{
+return array_map(function ($block) {
+if (is_array($block)) {
+$block['name'] = sanitize_text_field($block['name'] ?? '');
+$block['html'] = wp_kses_post($block['html'] ?? '');
+}
+return $block;
+}, $blocks);
+}</code></pre>
+        <p>Repetir la misma correccion en <code>class-eds-blocks-controller.php</code> metodo <code>save_block</code>.
+        </p>
+    </div>
+    
+    <!-- ── ALTA #6 ────────────────────────────────────────────────── -->
+    <div class="vuln vuln-high">
+        <h3><span class="badge badge-high">Alta</span> #6 &mdash; Permisos Insuficientes para Tracking y API Key</h3>
+        <p class="file">includes/class-eds-plugin.php:182-212</p>
+        <p><strong>Problema:</strong> Endpoints de tracking y API key solo requieren <code>edit_pages</code>.</p>
+        <h4>Correccion</h4>
+        <pre><code>// Tracking settings (lineas 183 y 188):
+'permission_callback' =&gt; fn() =&gt; current_user_can('manage_options'),
+
+// API Key generation (linea 212):
+'permission_callback' =&gt; fn() =&gt; current_user_can('manage_options'),</code></pre>
+    </div>
+    
+    <!-- ── ALTA #7 ────────────────────────────────────────────────── -->
+    <div class="vuln vuln-high">
+        <h3><span class="badge badge-high">Alta</span> #7 &mdash; SSRF via Media Handler</h3>
+        <p class="file">includes/class-eds-media-handler.php:19-56</p>
+        <p><strong>Problema:</strong> No se valida la URL antes del sideload. Permite SSRF a servicios internos.</p>
+        
+        <h4>Correccion &mdash; Agregar validacion al inicio de upload_from_url</h4>
+        <pre><code>// Validar URL
+$parsed = wp_parse_url($url);
+if (!$parsed || empty($parsed['host'])) {
+return new WP_Error('eds_invalid_url', 'Invalid URL format.');
+}
+
+// Solo HTTPS/HTTP
+$scheme = strtolower($parsed['scheme'] ?? '');
+if (!in_array($scheme, ['https', 'http'], true)) {
+return new WP_Error('eds_invalid_url', 'Only HTTP/HTTPS allowed.');
+}
+
+// Bloquear IPs privadas (anti-SSRF)
+$ip = gethostbyname($parsed['host']);
+if ($ip !== $parsed['host']) {
+$blocked = ['10.0.0.0/8','172.16.0.0/12','192.168.0.0/16',
+'127.0.0.0/8','169.254.0.0/16','0.0.0.0/8'];
+$ip_long = ip2long($ip);
+foreach ($blocked as $range) {
+[$range_ip, $bits] = explode('/', $range);
+$mask = -1 &lt;&lt; (32 - (int)$bits);
+if (($ip_long &amp; $mask) === (ip2long($range_ip) &amp; $mask)) {
+return new WP_Error('eds_blocked_url',
+'Internal URLs not allowed.');
+}
+}
+}
+
+// Validar extension
+$ext = strtolower(pathinfo($parsed['path'] ?? '', PATHINFO_EXTENSION));
+$allowed = ['jpg','jpeg','png','gif','webp','svg','ico','bmp'];
+if (!empty($ext) &amp;&amp; !in_array($ext, $allowed, true)) {
+return new WP_Error('eds_invalid_image_type', 'Invalid image type.');
+}</code></pre>
+        
+        <p>Tambien en <code>upload_from_base64</code>, agregar limite de tamano y validacion MIME:</p>
+        <pre><code>// Limitar tamano (5MB)
+if (strlen($decoded) &gt; 5 * 1024 * 1024) {
+return new WP_Error('eds_file_too_large', 'Image exceeds 5MB.');
+}
+
+// Validar MIME
+$finfo = new finfo(FILEINFO_MIME_TYPE);
+$mime = $finfo-&gt;buffer($decoded);
+$allowed_mimes = ['image/jpeg','image/png','image/gif','image/webp'];
+if (!in_array($mime, $allowed_mimes, true)) {
+return new WP_Error('eds_invalid_image', 'Not a valid image.');
+}</code></pre>
+    </div>
+    
+    <!-- ══════════════════════════════════════════════════════════════ -->
+    <h2>Vulnerabilidades Medias</h2>
+    
+    <!-- ── MEDIA #8 ───────────────────────────────────────────────── -->
+    <div class="vuln vuln-medium">
+        <h3><span class="badge badge-medium">Media</span> #8 &mdash; Sin Rate Limiting en API Key</h3>
+        <p class="file">includes/api/class-eds-rest-controller.php</p>
+        <h4>Correccion &mdash; Agregar rate limiting en verify_api_key</h4>
+        <pre><code>private function verify_api_key(WP_REST_Request $request): bool
+{
+$header_key = $request-&gt;get_header('x-eds-api-key');
+if (empty($header_key)) return false;
+
+// Rate limit: max 60 req/min por IP
+$ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+$rate_key = 'eds_rate_' . md5($ip);
+$attempts = (int) get_transient($rate_key);
+if ($attempts &gt;= 60) return false;
+set_transient($rate_key, $attempts + 1, MINUTE_IN_SECONDS);
+
+// Bloqueo tras 5 intentos fallidos
+$fail_key = 'eds_fail_' . md5($ip);
+$failures = (int) get_transient($fail_key);
+if ($failures &gt;= 5) return false;
+
+$stored_key = get_option('eds_api_key');
+if (empty($stored_key)) return false;
+
+if (!hash_equals($stored_key, $header_key)) {
+set_transient($fail_key, $failures + 1, 5 * MINUTE_IN_SECONDS);
+return false;
+}
+delete_transient($fail_key);
+return true;
+}</code></pre>
+    </div>
+    
+    <!-- ── MEDIA #9 ───────────────────────────────────────────────── -->
+    <div class="vuln vuln-medium">
+        <h3><span class="badge badge-medium">Media</span> #9 &mdash; Bypass de KSES Demasiado Permisivo</h3>
+        <p class="file">includes/class-eds-plugin.php:129-146</p>
+        <p><strong>Problema:</strong> Los filtros de KSES se aplican globalmente, debilitando la seguridad de todo el
+            sitio.</p>
+        <h4>Correccion &mdash; Limitar al contexto EDS</h4>
+        <pre><code>add_filter('safecss_filter_attr_allow_css',
+function (bool $allow_css, string $css_string): bool {
+if (!$this-&gt;is_eds_context()) return $allow_css;
+if (str_contains($css_string, '--')
+|| str_contains($css_string, 'var(')) {
+return true;
+}
+return $allow_css;
+}, 10, 2);
+
+// Agregar metodo helper:
+private function is_eds_context(): bool
+{
+if (is_admin()) {
+$screen = function_exists('get_current_screen')
+? get_current_screen() : null;
+return $screen
+&amp;&amp; $screen-&gt;id === 'toplevel_page_eds-design-system';
+}
+if (is_singular()) {
+return (bool) get_post_meta(get_the_ID(), '_eds_template', true);
+}
+return false;
+}</code></pre>
+    </div>
+    
+    <!-- ── MEDIA #10 ──────────────────────────────────────────────── -->
+    <div class="vuln vuln-medium">
+        <h3><span class="badge badge-medium">Media</span> #10 &mdash; Informacion Sensible en Logs</h3>
+        <p class="file">includes/class-eds-page-creator.php:72</p>
+        <h4>Correccion</h4>
+        <pre><code>// ANTES:
+error_log('EDS_Page_Creator - Variables: '
+. wp_json_encode($variables) . ' | Schema: '
+. wp_json_encode($schema));
+
+// DESPUES:
+if (defined('WP_DEBUG') &amp;&amp; WP_DEBUG) {
+error_log('EDS_Page_Creator - Variable keys: '
+. implode(', ', array_keys($variables))
+. ' | Template: ' . $template_id);
+}</code></pre>
+    </div>
+    
+    <!-- ── MEDIA #11 ──────────────────────────────────────────────── -->
+    <div class="vuln vuln-medium">
+        <h3><span class="badge badge-medium">Media</span> #11 &mdash; Archivos de Debug en Produccion</h3>
+        <p><strong>Correccion:</strong> Eliminar los siguientes archivos del directorio del plugin:</p>
+        <ul>
+            <li><code>extract.php</code></li>
+            <li><code>extract.js</code></li>
+            <li><code>fix-elementor-data.php</code></li>
+            <li><code>inspect_73.php</code></li>
+            <li><code>test.js</code></li>
+        </ul>
+    </div>
+    
+    <!-- ── MEDIA #12 ──────────────────────────────────────────────── -->
+    <div class="vuln vuln-medium">
+        <h3><span class="badge badge-medium">Media</span> #12 &mdash; Sanitizacion Insuficiente de Variables</h3>
+        <p class="file">includes/api/class-eds-pages-controller.php:301-317</p>
+        <h4>Correccion</h4>
+        <pre><code>private function sanitize_variables(array $vars): array
+{
+$sanitized = [];
+foreach ($vars as $key =&gt; $value) {
+$key = sanitize_key($key);
+if (is_array($value)) {
+$sanitized[$key] = $this-&gt;sanitize_variables($value);
+} elseif (is_bool($value)) {
+$sanitized[$key] = $value;
+} elseif (is_numeric($value)) {
+$sanitized[$key] = $value + 0;
+} else {
+$str = (string) $value;
+if (str_contains($str, '&lt;') &amp;&amp; str_contains($str, '&gt;')) {
+$sanitized[$key] = wp_kses_post($str);
+} else {
+$sanitized[$key] = sanitize_text_field($str);
+}
+}
+}
+return $sanitized;
+}</code></pre>
+    </div>
+    
+    <!-- ══════════════════════════════════════════════════════════════ -->
+    <h2>Vulnerabilidades Bajas</h2>
+    
+    <!-- ── BAJA #13 ───────────────────────────────────────────────── -->
+    <div class="vuln vuln-low">
+        <h3><span class="badge badge-low">Baja</span> #13 &mdash; IDs Predecibles</h3>
+        <p class="file">includes/class-eds-variable-engine.php:53-58</p>
+        <h4>Correccion</h4>
+        <pre><code>// ANTES:
+$id = substr(md5(uniqid('', true)), 0, 8);
+
+// DESPUES:
+$id = bin2hex(random_bytes(4));</code></pre>
+    </div>
+    
+    <!-- ── BAJA #14 ───────────────────────────────────────────────── -->
+    <div class="vuln vuln-low">
+        <h3><span class="badge badge-low">Baja</span> #14 &mdash; API Key Almacenada en Texto Plano</h3>
+        <p class="file">includes/class-eds-plugin.php:235-256 &bull; class-eds-rest-controller.php:40-52</p>
+        
+        <h4>Correccion A &mdash; Hashear la key al guardarla</h4>
+        <pre><code>$api_key = wp_generate_password(32, false, false);
+// Guardar solo el hash
+update_option('eds_api_key', wp_hash_password($api_key));
+
+return new WP_REST_Response([
+'message' =&gt; 'API Key generated. Save it now.',
+'api_key' =&gt; $api_key
+], 200);</code></pre>
+        
+        <h4>Correccion B &mdash; Actualizar verificacion</h4>
+        <pre><code>$stored_hash = get_option('eds_api_key');
+if (empty($stored_hash)) return false;
+
+if (!wp_check_password($header_key, $stored_hash)) {
+set_transient($fail_key, $failures + 1, 5 * MINUTE_IN_SECONDS);
+return false;
+}
+delete_transient($fail_key);
+return true;</code></pre>
+    </div>
+    
+    <!-- ══════════════════════════════════════════════════════════════ -->
+    <h2>Orden de Implementacion Recomendado</h2>
+    <table class="prio-table">
+        <thead>
+            <tr>
+                <th>Prioridad</th>
+                <th>Correccion</th>
+                <th>Esfuerzo</th>
+                <th>Impacto</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>1</td>
+                <td>#2 &mdash; Eliminar debug endpoint</td>
+                <td>1 min</td>
+                <td><span class="badge badge-critical">Critico</span></td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>#11 &mdash; Eliminar archivos debug</td>
+                <td>1 min</td>
+                <td><span class="badge badge-medium">Medio</span></td>
+            </tr>
+            <tr>
+                <td>3</td>
+                <td>#1 &mdash; XSS custom script</td>
+                <td>10 min</td>
+                <td><span class="badge badge-critical">Critico</span></td>
+            </tr>
+            <tr>
+                <td>4</td>
+                <td>#3 &mdash; XSS shortcode</td>
+                <td>5 min</td>
+                <td><span class="badge badge-critical">Critico</span></td>
+            </tr>
+            <tr>
+                <td>5</td>
+                <td>#6 &mdash; Permisos tracking</td>
+                <td>2 min</td>
+                <td><span class="badge badge-high">Alto</span></td>
+            </tr>
+            <tr>
+                <td>6</td>
+                <td>#4 &mdash; API key = admin</td>
+                <td>2 min</td>
+                <td><span class="badge badge-high">Alto</span></td>
+            </tr>
+            <tr>
+                <td>7</td>
+                <td>#7 &mdash; SSRF media handler</td>
+                <td>15 min</td>
+                <td><span class="badge badge-high">Alto</span></td>
+            </tr>
+            <tr>
+                <td>8</td>
+                <td>#5 &mdash; Escritura archivos</td>
+                <td>15 min</td>
+                <td><span class="badge badge-high">Alto</span></td>
+            </tr>
+            <tr>
+                <td>9</td>
+                <td>#9 &mdash; KSES global</td>
+                <td>10 min</td>
+                <td><span class="badge badge-medium">Medio</span></td>
+            </tr>
+            <tr>
+                <td>10</td>
+                <td>#10 &mdash; Logs sensibles</td>
+                <td>1 min</td>
+                <td><span class="badge badge-medium">Medio</span></td>
+            </tr>
+            <tr>
+                <td>11</td>
+                <td>#12 &mdash; Sanitizacion variables</td>
+                <td>5 min</td>
+                <td><span class="badge badge-medium">Medio</span></td>
+            </tr>
+            <tr>
+                <td>12</td>
+                <td>#8 &mdash; Rate limiting</td>
+                <td>10 min</td>
+                <td><span class="badge badge-medium">Medio</span></td>
+            </tr>
+            <tr>
+                <td>13</td>
+                <td>#14 &mdash; API key hash</td>
+                <td>10 min</td>
+                <td><span class="badge badge-low">Bajo</span></td>
+            </tr>
+            <tr>
+                <td>14</td>
+                <td>#13 &mdash; IDs predecibles</td>
+                <td>1 min</td>
+                <td><span class="badge badge-low">Bajo</span></td>
+            </tr>
+        </tbody>
+    </table>
+    
+    <!-- ══════════════════════════════════════════════════════════════ -->
+    <div class="positive">
+        <h3>Aspectos Positivos del Plugin</h3>
+        <ul>
+            <li>Uso consistente de <code>ABSPATH</code> checks en todos los archivos PHP</li>
+            <li><code>$wpdb-&gt;prepare()</code> usado correctamente en la mayoria de queries SQL</li>
+            <li><code>sanitize_key()</code>, <code>sanitize_text_field()</code>, <code>sanitize_title()</code> aplicados
+                en inputs REST API</li>
+            <li><code>hash_equals()</code> para comparacion de API key (timing-safe)</li>
+            <li>Validacion de path traversal en <code>delete_block()</code></li>
+            <li>WordPress nonce correctamente implementado en la UI admin</li>
+        </ul>
+    </div>
+    
+</body>
+
+</html>

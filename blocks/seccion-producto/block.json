@@ -1,0 +1,98 @@
+{
+    "name": "section_products",
+    "description": "",
+    "category": "general",
+    "icon": "🧩",
+    "version": "1.0.0",
+    "tags": [],
+    "schema": {
+        "imagen_fondo": {
+            "type": "image",
+            "label": "Imagen_fondo",
+            "default": ""
+        },
+        "titulo_seccion": {
+            "type": "text",
+            "label": "Titulo_seccion",
+            "default": ""
+        },
+        "item_1": {
+            "type": "text",
+            "label": "Item_1",
+            "default": ""
+        },
+        "item_2": {
+            "type": "text",
+            "label": "Item_2",
+            "default": ""
+        },
+        "item_3": {
+            "type": "text",
+            "label": "Item_3",
+            "default": ""
+        },
+        "item_4": {
+            "type": "text",
+            "label": "Item_4",
+            "default": ""
+        },
+        "item_5": {
+            "type": "text",
+            "label": "Item_5",
+            "default": ""
+        },
+        "item_6": {
+            "type": "text",
+            "label": "Item_6",
+            "default": ""
+        },
+        "titulo_tarifa": {
+            "type": "text",
+            "label": "Titulo_tarifa",
+            "default": ""
+        },
+        "icono_tarifa": {
+            "type": "text",
+            "label": "Icono_tarifa",
+            "default": ""
+        },
+        "porcentaje": {
+            "type": "text",
+            "label": "Porcentaje",
+            "default": ""
+        },
+        "subtitulo_tarifa": {
+            "type": "text",
+            "label": "Subtitulo_tarifa",
+            "default": ""
+        },
+        "descripcion_tarifa": {
+            "type": "text",
+            "label": "Descripcion_tarifa",
+            "default": ""
+        },
+        "check_1": {
+            "type": "text",
+            "label": "Check_1",
+            "default": ""
+        },
+        "check_2": {
+            "type": "text",
+            "label": "Check_2",
+            "default": ""
+        },
+        "check_3": {
+            "type": "text",
+            "label": "Check_3",
+            "default": ""
+        },
+        "check_4": {
+            "type": "text",
+            "label": "Check_4",
+            "default": ""
+        }
+    },
+    "content": "<div style=\"position:relative;width:100%;margin:0 auto;overflow:hidden;font-family:'Montserrat',sans-serif;min-height:600px\">\n  <link href=\"https:\/\/fonts.googleapis.com\/css2?family=Montserrat:wght@400;500;700&display=swap\" rel=\"stylesheet\"\/>\n\n  <!-- Imagen de fondo -->\n  <div style=\"position:absolute;top:0;left:0;width:100%;height:100%;background-image:url('{{imagen_fondo}}');background-size:cover;background-position:center top;z-index:0\"><\/div>\n\n  <!-- Contenido sobre la imagen -->\n  <div style=\"position:relative;z-index:1;display:flex;gap:32px;align-items:flex-start;flex-wrap:nowrap;max-width:1100px;margin:0 auto;padding:40px 32px 48px\">\n\n    <!-- Columna izquierda -->\n    <div style=\"flex:1;min-width:280px;padding-top:680px\">\n\n      <!-- Título -->\n      <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(28px,3vw,42px);font-weight:500;color:#1a237e;margin-bottom:24px;line-height:1.2\">\n        {{titulo_seccion}}\n      <\/div>\n\n      <!-- Pills -->\n      <div style=\"display:flex;flex-direction:column;gap:10px\">\n        <div style=\"background:rgba(255,255,255,0.45);border-radius:50px;padding:14px 22px;font-size:clamp(12px,1vw,14px);color:#333;font-weight:400\">{{item_1}}<\/div>\n        <div style=\"background:rgba(255,255,255,0.45);border-radius:50px;padding:14px 22px;font-size:clamp(12px,1vw,14px);color:#333;font-weight:400\">{{item_2}}<\/div>\n        <div style=\"background:rgba(255,255,255,0.45);border-radius:50px;padding:14px 22px;font-size:clamp(12px,1vw,14px);color:#333;font-weight:400\">{{item_3}}<\/div>\n        <div style=\"background:rgba(255,255,255,0.45);border-radius:50px;padding:14px 22px;font-size:clamp(12px,1vw,14px);color:#333;font-weight:400\">{{item_4}}<\/div>\n        <div style=\"background:rgba(255,255,255,0.45);border-radius:50px;padding:14px 22px;font-size:clamp(12px,1vw,14px);color:#333;font-weight:400\">{{item_5}}<\/div>\n        <div style=\"background:rgba(255,255,255,0.45);border-radius:50px;padding:14px 22px;font-size:clamp(12px,1vw,14px);color:#333;font-weight:400\">{{item_6}}<\/div>\n      <\/div>\n    <\/div>\n\n    <!-- Columna derecha -->\n    <div style=\"flex:1;min-width:280px;padding-top:1080px\">\n      <div style=\"background:rgba(255,255,255,0.35);border-radius:24px;padding:28px;backdrop-filter:blur(6px)\">\n\n        <!-- Tarifas transparentes -->\n        <div style=\"display:flex;align-items:center;gap:8px;margin-bottom:20px\">\n          <span style=\"font-family:'Montserrat',sans-serif;font-size:clamp(14px,1.2vw,18px);font-weight:500;color:#1a237e\">{{titulo_tarifa}}<\/span>\n          <img src=\"{{icono_tarifa}}\" alt=\"icono\" style=\"width:24px;height:24px;object-fit:contain\"\/>\n        <\/div>\n\n        <!-- Recuadro blanco interior -->\n        <div style=\"background:#fff;border-radius:16px;padding:24px;margin-bottom:20px\">\n          <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(40px,5vw,64px);font-weight:700;color:#1a237e;line-height:1;margin-bottom:6px\">{{porcentaje}}<\/div>\n          <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(14px,1.3vw,18px);font-weight:500;color:#1a237e;margin-bottom:12px\">{{subtitulo_tarifa}}<\/div>\n          <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(11px,1vw,13px);color:#555;font-weight:400;line-height:1.6\">{{descripcion_tarifa}}<\/div>\n        <\/div>\n\n        <!-- Checkmarks -->\n        <div style=\"display:flex;flex-direction:column;gap:14px\">\n          <div style=\"display:flex;align-items:center;gap:12px;font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,15px);color:#333\">\n            <span style=\"color:#1a237e;font-weight:700\">✓<\/span> {{check_1}}\n          <\/div>\n          <div style=\"display:flex;align-items:center;gap:12px;font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,15px);color:#333\">\n            <span style=\"color:#1a237e;font-weight:700\">✓<\/span> {{check_2}}\n          <\/div>\n          <div style=\"display:flex;align-items:center;gap:12px;font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,15px);color:#333\">\n            <span style=\"color:#1a237e;font-weight:700\">✓<\/span> {{check_3}}\n          <\/div>\n          <div style=\"display:flex;align-items:center;gap:12px;font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,15px);color:#333\">\n            <span style=\"color:#1a237e;font-weight:700\">✓<\/span> {{check_4}}\n          <\/div>\n        <\/div>\n\n      <\/div>\n    <\/div>\n\n  <\/div>\n<\/div>",
+    "content_mobile": "",
+    "content_type": "html"
+}

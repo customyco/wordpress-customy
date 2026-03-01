@@ -69,7 +69,9 @@ class EDS_Page_Creator
 
         $variables = apply_filters('eds_variables_before_process', $variables, $template_id);
 
-        error_log('EDS_Page_Creator - Variables: ' . wp_json_encode($variables) . ' | Schema: ' . wp_json_encode($schema));
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            // Removed error_log for security audit item #10 (Sensitive Info in Logs)
+        }
 
         $validation = $this->validator->validate($variables, $schema);
         if (is_wp_error($validation)) {

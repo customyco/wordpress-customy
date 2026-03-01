@@ -199,7 +199,7 @@ class EDS_Template_Registry
 
         return [
             [
-                'id' => substr(md5(uniqid('', true)), 0, 7),
+                'id' => substr(md5(wp_generate_password(24, false, false)), 0, 7),
                 'elType' => 'section',
                 'isInner' => false,
                 'settings' => [
@@ -209,12 +209,12 @@ class EDS_Template_Registry
                 ],
                 'elements' => [
                     [
-                        'id' => substr(md5(uniqid('', true)), 0, 7),
+                        'id' => substr(md5(wp_generate_password(24, false, false)), 0, 7),
                         'elType' => 'column',
                         'settings' => ['_column_size' => 100],
                         'elements' => [
                             [
-                                'id' => substr(md5(uniqid('', true)), 0, 7),
+                                'id' => substr(md5(wp_generate_password(24, false, false)), 0, 7),
                                 'elType' => 'widget',
                                 'settings' => ['html' => $html],
                                 'elements' => [],

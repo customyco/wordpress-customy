@@ -51,7 +51,7 @@ class EDS_Variable_Engine
     public function generate_element_id(): string
     {
         do {
-            $id = substr(md5(uniqid('', true)), 0, 8);
+            $id = bin2hex(random_bytes(4));
         } while (in_array($id, $this->generated_ids, true));
 
         $this->generated_ids[] = $id;

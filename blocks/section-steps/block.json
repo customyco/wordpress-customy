@@ -1,0 +1,93 @@
+{
+    "name": "section_steps",
+    "description": "",
+    "category": "general",
+    "icon": "🧩",
+    "version": "1.0.0",
+    "tags": [],
+    "schema": {
+        "fondo_paso_1": {
+            "type": "text",
+            "label": "Fondo_paso_1",
+            "default": ""
+        },
+        "imagen_paso_1": {
+            "type": "text",
+            "label": "Imagen_paso_1",
+            "default": ""
+        },
+        "titulo_paso_1": {
+            "type": "text",
+            "label": "Titulo_paso_1",
+            "default": ""
+        },
+        "descripcion_paso_1": {
+            "type": "text",
+            "label": "Descripcion_paso_1",
+            "default": ""
+        },
+        "fondo_paso_2": {
+            "type": "text",
+            "label": "Fondo_paso_2",
+            "default": ""
+        },
+        "imagen_paso_2": {
+            "type": "text",
+            "label": "Imagen_paso_2",
+            "default": ""
+        },
+        "titulo_paso_2": {
+            "type": "text",
+            "label": "Titulo_paso_2",
+            "default": ""
+        },
+        "descripcion_paso_2": {
+            "type": "text",
+            "label": "Descripcion_paso_2",
+            "default": ""
+        },
+        "fondo_paso_3": {
+            "type": "text",
+            "label": "Fondo_paso_3",
+            "default": ""
+        },
+        "imagen_paso_3": {
+            "type": "text",
+            "label": "Imagen_paso_3",
+            "default": ""
+        },
+        "titulo_paso_3": {
+            "type": "text",
+            "label": "Titulo_paso_3",
+            "default": ""
+        },
+        "descripcion_paso_3": {
+            "type": "text",
+            "label": "Descripcion_paso_3",
+            "default": ""
+        },
+        "fondo_paso_4": {
+            "type": "text",
+            "label": "Fondo_paso_4",
+            "default": ""
+        },
+        "imagen_paso_4": {
+            "type": "text",
+            "label": "Imagen_paso_4",
+            "default": ""
+        },
+        "titulo_paso_4": {
+            "type": "text",
+            "label": "Titulo_paso_4",
+            "default": ""
+        },
+        "descripcion_paso_4": {
+            "type": "text",
+            "label": "Descripcion_paso_4",
+            "default": ""
+        }
+    },
+    "content": "<div style=\"position:relative;width:100%;margin:0 auto;overflow:hidden;font-family:'Montserrat',sans-serif;background:#fff;padding:40px 32px\">\n  <link href=\"https:\/\/fonts.googleapis.com\/css2?family=Montserrat:wght@400;500;700&display=swap\" rel=\"stylesheet\"\/>\n\n  <div style=\"display:flex;gap:20px;justify-content:center;flex-wrap:nowrap;max-width:1100px;margin:0 auto\">\n\n    <!-- Card 1 -->\n    <div style=\"flex:1;min-width:200px;max-width:280px\">\n      <div style=\"border-radius:20px;overflow:hidden;margin-bottom:16px;min-height:280px;background-image:url('{{fondo_paso_1}}');background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center\">\n        <img src=\"{{imagen_paso_1}}\" alt=\"Paso 1\" style=\"width:130px;height:130px;object-fit:contain\"\/>\n      <\/div>\n      <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(18px,1.8vw,24px);font-weight:500;color:#1a237e;margin-bottom:8px;line-height:1.3\">{{titulo_paso_1}}<\/div>\n      <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,14px);color:#555;font-weight:400;line-height:1.6\">{{descripcion_paso_1}}<\/div>\n    <\/div>\n\n    <!-- Card 2 -->\n    <div style=\"flex:1;min-width:200px;max-width:280px\">\n      <div style=\"border-radius:20px;overflow:hidden;margin-bottom:16px;min-height:280px;background-image:url('{{fondo_paso_2}}');background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center\">\n        <img src=\"{{imagen_paso_2}}\" alt=\"Paso 2\" style=\"width:130px;height:130px;object-fit:contain\"\/>\n      <\/div>\n      <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(18px,1.8vw,24px);font-weight:500;color:#1a237e;margin-bottom:8px;line-height:1.3\">{{titulo_paso_2}}<\/div>\n      <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,14px);color:#555;font-weight:400;line-height:1.6\">{{descripcion_paso_2}}<\/div>\n    <\/div>\n\n    <!-- Card 3 -->\n    <div style=\"flex:1;min-width:200px;max-width:280px\">\n      <div style=\"border-radius:20px;overflow:hidden;margin-bottom:16px;min-height:280px;background-image:url('{{fondo_paso_3}}');background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center\">\n        <img src=\"{{imagen_paso_3}}\" alt=\"Paso 3\" style=\"width:130px;height:130px;object-fit:contain\"\/>\n      <\/div>\n      <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(18px,1.8vw,24px);font-weight:500;color:#1a237e;margin-bottom:8px;line-height:1.3\">{{titulo_paso_3}}<\/div>\n      <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,14px);color:#555;font-weight:400;line-height:1.6\">{{descripcion_paso_3}}<\/div>\n    <\/div>\n\n    <!-- Card 4 -->\n    <div style=\"flex:1;min-width:200px;max-width:280px\">\n      <div style=\"border-radius:20px;overflow:hidden;margin-bottom:16px;min-height:280px;background-image:url('{{fondo_paso_4}}');background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center\">\n        <img src=\"{{imagen_paso_4}}\" alt=\"Paso 4\" style=\"width:130px;height:130px;object-fit:contain\"\/>\n      <\/div>\n      <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(18px,1.8vw,24px);font-weight:500;color:#1a237e;margin-bottom:8px;line-height:1.3\">{{titulo_paso_4}}<\/div>\n      <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,14px);color:#555;font-weight:400;line-height:1.6\">{{descripcion_paso_4}}<\/div>\n    <\/div>\n\n  <\/div>\n<\/div>",
+    "content_mobile": "",
+    "content_type": "html"
+}

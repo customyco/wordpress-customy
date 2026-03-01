@@ -1,0 +1,73 @@
+{
+    "name": "section_casos_uso",
+    "description": "",
+    "category": "general",
+    "icon": "🧩",
+    "version": "1.0.0",
+    "tags": [],
+    "schema": {
+        "imagen_usecase_1": {
+            "type": "text",
+            "label": "Imagen_usecase_1",
+            "default": ""
+        },
+        "titulo_usecase_1": {
+            "type": "text",
+            "label": "Titulo_usecase_1",
+            "default": ""
+        },
+        "subtitulo_usecase_1": {
+            "type": "text",
+            "label": "Subtitulo_usecase_1",
+            "default": ""
+        },
+        "imagen_usecase_2": {
+            "type": "text",
+            "label": "Imagen_usecase_2",
+            "default": ""
+        },
+        "titulo_usecase_2": {
+            "type": "text",
+            "label": "Titulo_usecase_2",
+            "default": ""
+        },
+        "subtitulo_usecase_2": {
+            "type": "text",
+            "label": "Subtitulo_usecase_2",
+            "default": ""
+        },
+        "imagen_usecase_3": {
+            "type": "text",
+            "label": "Imagen_usecase_3",
+            "default": ""
+        },
+        "titulo_usecase_3": {
+            "type": "text",
+            "label": "Titulo_usecase_3",
+            "default": ""
+        },
+        "subtitulo_usecase_3": {
+            "type": "text",
+            "label": "Subtitulo_usecase_3",
+            "default": ""
+        },
+        "imagen_usecase_4": {
+            "type": "text",
+            "label": "Imagen_usecase_4",
+            "default": ""
+        },
+        "titulo_usecase_4": {
+            "type": "text",
+            "label": "Titulo_usecase_4",
+            "default": ""
+        },
+        "subtitulo_usecase_4": {
+            "type": "text",
+            "label": "Subtitulo_usecase_4",
+            "default": ""
+        }
+    },
+    "content": "<div style=\"position:relative;width:100%;margin:0 auto;overflow:hidden;font-family:'Montserrat',sans-serif;padding:40px 24px;background:#fff;display:flex;gap:20px;justify-content:center;flex-wrap:nowrap\">\n  <link href=\"https:\/\/fonts.googleapis.com\/css2?family=Montserrat:wght@400;600;700&display=swap\" rel=\"stylesheet\"\/>\n\n  <!-- Card 1 -->\n  <div style=\"flex:1;min-width:200px;max-width:280px\">\n    <img src=\"{{imagen_usecase_1}}\" alt=\"Restaurantes\" style=\"width:100%;height:220px;object-fit:cover;border-radius:16px;display:block;margin-bottom:16px\"\/>\n    <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(18px,1.8vw,24px);font-weight:400;color:#1a237e;margin-bottom:8px\">{{titulo_usecase_1}}<\/div>\n    <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,14px);color:#444;font-weight:400;line-height:1.8\">{{subtitulo_usecase_1}}<\/div>\n  <\/div>\n\n  <!-- Card 2 -->\n  <div style=\"flex:1;min-width:200px;max-width:280px\">\n    <img src=\"{{imagen_usecase_2}}\" alt=\"Tiendas\" style=\"width:100%;height:220px;object-fit:cover;border-radius:16px;display:block;margin-bottom:16px\"\/>\n    <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(18px,1.8vw,24px);font-weight:400;color:#1a237e;margin-bottom:8px\">{{titulo_usecase_2}}<\/div>\n    <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,14px);color:#444;font-weight:400;line-height:1.8\">{{subtitulo_usecase_2}}<\/div>\n  <\/div>\n\n  <!-- Card 3 -->\n  <div style=\"flex:1;min-width:200px;max-width:280px\">\n    <img src=\"{{imagen_usecase_3}}\" alt=\"Domicilios\" style=\"width:100%;height:220px;object-fit:cover;border-radius:16px;display:block;margin-bottom:16px\"\/>\n    <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(18px,1.8vw,24px);font-weight:400;color:#1a237e;margin-bottom:8px\">{{titulo_usecase_3}}<\/div>\n    <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,14px);color:#444;font-weight:400;line-height:1.8\">{{subtitulo_usecase_3}}<\/div>\n  <\/div>\n\n  <!-- Card 4 -->\n  <div style=\"flex:1;min-width:200px;max-width:280px\">\n    <img src=\"{{imagen_usecase_4}}\" alt=\"Cualquier negocio\" style=\"width:100%;height:220px;object-fit:cover;border-radius:16px;display:block;margin-bottom:16px\"\/>\n    <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(18px,1.8vw,24px);font-weight:400;color:#1a237e;margin-bottom:8px\">{{titulo_usecase_4}}<\/div>\n    <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,14px);color:#444;font-weight:400;line-height:1.8\">{{subtitulo_usecase_4}}<\/div>\n  <\/div>\n\n<\/div>",
+    "content_mobile": "",
+    "content_type": "html"
+}

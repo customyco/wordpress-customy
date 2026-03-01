@@ -7,8 +7,8 @@
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * Author:            EDS
- * License:           GPL v2 or later
- * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * License:           Proprietary / Todos los derechos reservados
+ * License URI:       none
  * Text Domain:       elementor-design-system
  * Domain Path:       /languages
  */
@@ -147,6 +147,29 @@ register_activation_hook(__FILE__, function () {
 
     require_once ABSPATH . 'wp-admin/includes/upgrade.php';
     dbDelta($sql);
+
+    // Set RBAC Default Capabilities
+    $roles = wp_roles()->roles;
+    $exclude_roles = ['subscriber', 'customer'];
+
+    foreach ($roles as $role_id => $role_data) {
+        if (!in_array($role_id, $exclude_roles, true)) {
+            $role = get_role($role_id);
+            if ($role) {
+                $role->add_cap('eds_manage_options');
+                $role->add_cap('eds_manage_templates');
+                $role->add_cap('eds_create_pages');
+            }
+        }
+    }
+
+    // Always ensure admin has them
+    $admin_role = get_role('administrator');
+    if ($admin_role) {
+        $admin_role->add_cap('eds_manage_options');
+        $admin_role->add_cap('eds_manage_templates');
+        $admin_role->add_cap('eds_create_pages');
+    }
 
     update_option('eds_db_version', EDS_VERSION);
 });

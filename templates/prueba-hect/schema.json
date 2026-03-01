@@ -1,0 +1,300 @@
+{
+    "template_name": "prueba_hect",
+    "description": "",
+    "version": "1.0.0",
+    "variables": {
+        "titulo_hero": {
+            "type": "text",
+            "label": "Título del Hero",
+            "default": "Bienvenido al sitio"
+        },
+        "contenido_libre": {
+            "type": "textarea",
+            "label": "Contenido Libre",
+            "default": "<p>Escribe tu contenido aquí.<\/p>"
+        },
+        "fondo_paso_1": {
+            "type": "text",
+            "label": "Fondo_paso_1",
+            "default": ""
+        },
+        "imagen_paso_1": {
+            "type": "text",
+            "label": "Imagen_paso_1",
+            "default": ""
+        },
+        "titulo_paso_1": {
+            "type": "text",
+            "label": "Titulo_paso_1",
+            "default": ""
+        },
+        "descripcion_paso_1": {
+            "type": "text",
+            "label": "Descripcion_paso_1",
+            "default": ""
+        },
+        "fondo_paso_2": {
+            "type": "text",
+            "label": "Fondo_paso_2",
+            "default": ""
+        },
+        "imagen_paso_2": {
+            "type": "text",
+            "label": "Imagen_paso_2",
+            "default": ""
+        },
+        "titulo_paso_2": {
+            "type": "text",
+            "label": "Titulo_paso_2",
+            "default": ""
+        },
+        "descripcion_paso_2": {
+            "type": "text",
+            "label": "Descripcion_paso_2",
+            "default": ""
+        },
+        "fondo_paso_3": {
+            "type": "text",
+            "label": "Fondo_paso_3",
+            "default": ""
+        },
+        "imagen_paso_3": {
+            "type": "text",
+            "label": "Imagen_paso_3",
+            "default": ""
+        },
+        "titulo_paso_3": {
+            "type": "text",
+            "label": "Titulo_paso_3",
+            "default": ""
+        },
+        "descripcion_paso_3": {
+            "type": "text",
+            "label": "Descripcion_paso_3",
+            "default": ""
+        },
+        "fondo_paso_4": {
+            "type": "text",
+            "label": "Fondo_paso_4",
+            "default": ""
+        },
+        "imagen_paso_4": {
+            "type": "text",
+            "label": "Imagen_paso_4",
+            "default": ""
+        },
+        "titulo_paso_4": {
+            "type": "text",
+            "label": "Titulo_paso_4",
+            "default": ""
+        },
+        "descripcion_paso_4": {
+            "type": "text",
+            "label": "Descripcion_paso_4",
+            "default": ""
+        },
+        "titulo_seccion": {
+            "type": "text",
+            "label": "Titulo_seccion",
+            "default": ""
+        },
+        "subtitulo_seccion": {
+            "type": "text",
+            "label": "Subtitulo_seccion",
+            "default": ""
+        },
+        "icono_item_1": {
+            "type": "text",
+            "label": "Icono_item_1",
+            "default": ""
+        },
+        "texto_item_1": {
+            "type": "text",
+            "label": "Texto_item_1",
+            "default": ""
+        },
+        "icono_item_2": {
+            "type": "text",
+            "label": "Icono_item_2",
+            "default": ""
+        },
+        "texto_item_2": {
+            "type": "text",
+            "label": "Texto_item_2",
+            "default": ""
+        },
+        "icono_item_3": {
+            "type": "text",
+            "label": "Icono_item_3",
+            "default": ""
+        },
+        "texto_item_3": {
+            "type": "text",
+            "label": "Texto_item_3",
+            "default": ""
+        },
+        "icono_item_4": {
+            "type": "text",
+            "label": "Icono_item_4",
+            "default": ""
+        },
+        "texto_item_4": {
+            "type": "text",
+            "label": "Texto_item_4",
+            "default": ""
+        }
+    },
+    "tpl_blocks": [
+        {
+            "id": "b_1771869336621",
+            "name": "Área Hero",
+            "html": "<div style=\"max-width: 1200px; margin: 0 auto; padding: 20px; font-family: sans-serif;\">\n  <header style=\"background: #7C3AED; color: white; padding: 60px 40px; border-radius: 16px; margin-bottom: 20px;\">\n    <h1 style=\"margin: 0; font-size: 3rem;\">\n      {{titulo_hero}}\n    <\/h1>\n  <\/header>\n  <div style=\"background: white; padding: 40px; border-radius: 12px; min-height: 400px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);\">\n    {{contenido_libre}}\n  <\/div>\n<\/div>"
+        },
+        {
+            "id": "b_1771869346695",
+            "name": "section_steps",
+            "html": "[eds_component id=\"section-steps\"]",
+            "blkSchema": {
+                "fondo_paso_1": {
+                    "type": "text",
+                    "label": "Fondo_paso_1",
+                    "default": ""
+                },
+                "imagen_paso_1": {
+                    "type": "text",
+                    "label": "Imagen_paso_1",
+                    "default": ""
+                },
+                "titulo_paso_1": {
+                    "type": "text",
+                    "label": "Titulo_paso_1",
+                    "default": ""
+                },
+                "descripcion_paso_1": {
+                    "type": "text",
+                    "label": "Descripcion_paso_1",
+                    "default": ""
+                },
+                "fondo_paso_2": {
+                    "type": "text",
+                    "label": "Fondo_paso_2",
+                    "default": ""
+                },
+                "imagen_paso_2": {
+                    "type": "text",
+                    "label": "Imagen_paso_2",
+                    "default": ""
+                },
+                "titulo_paso_2": {
+                    "type": "text",
+                    "label": "Titulo_paso_2",
+                    "default": ""
+                },
+                "descripcion_paso_2": {
+                    "type": "text",
+                    "label": "Descripcion_paso_2",
+                    "default": ""
+                },
+                "fondo_paso_3": {
+                    "type": "text",
+                    "label": "Fondo_paso_3",
+                    "default": ""
+                },
+                "imagen_paso_3": {
+                    "type": "text",
+                    "label": "Imagen_paso_3",
+                    "default": ""
+                },
+                "titulo_paso_3": {
+                    "type": "text",
+                    "label": "Titulo_paso_3",
+                    "default": ""
+                },
+                "descripcion_paso_3": {
+                    "type": "text",
+                    "label": "Descripcion_paso_3",
+                    "default": ""
+                },
+                "fondo_paso_4": {
+                    "type": "text",
+                    "label": "Fondo_paso_4",
+                    "default": ""
+                },
+                "imagen_paso_4": {
+                    "type": "text",
+                    "label": "Imagen_paso_4",
+                    "default": ""
+                },
+                "titulo_paso_4": {
+                    "type": "text",
+                    "label": "Titulo_paso_4",
+                    "default": ""
+                },
+                "descripcion_paso_4": {
+                    "type": "text",
+                    "label": "Descripcion_paso_4",
+                    "default": ""
+                }
+            }
+        },
+        {
+            "id": "b_1771881431913",
+            "name": "section_legal",
+            "html": "[eds_component id=\"section-legal\"]",
+            "blkSchema": {
+                "titulo_seccion": {
+                    "type": "text",
+                    "label": "Titulo_seccion",
+                    "default": ""
+                },
+                "subtitulo_seccion": {
+                    "type": "text",
+                    "label": "Subtitulo_seccion",
+                    "default": ""
+                },
+                "icono_item_1": {
+                    "type": "text",
+                    "label": "Icono_item_1",
+                    "default": ""
+                },
+                "texto_item_1": {
+                    "type": "text",
+                    "label": "Texto_item_1",
+                    "default": ""
+                },
+                "icono_item_2": {
+                    "type": "text",
+                    "label": "Icono_item_2",
+                    "default": ""
+                },
+                "texto_item_2": {
+                    "type": "text",
+                    "label": "Texto_item_2",
+                    "default": ""
+                },
+                "icono_item_3": {
+                    "type": "text",
+                    "label": "Icono_item_3",
+                    "default": ""
+                },
+                "texto_item_3": {
+                    "type": "text",
+                    "label": "Texto_item_3",
+                    "default": ""
+                },
+                "icono_item_4": {
+                    "type": "text",
+                    "label": "Icono_item_4",
+                    "default": ""
+                },
+                "texto_item_4": {
+                    "type": "text",
+                    "label": "Texto_item_4",
+                    "default": ""
+                }
+            }
+        }
+    ],
+    "content": "<div style=\"max-width: 1200px; margin: 0 auto; padding: 20px; font-family: sans-serif;\">\n  <header style=\"background: #7C3AED; color: white; padding: 60px 40px; border-radius: 16px; margin-bottom: 20px;\">\n    <h1 style=\"margin: 0; font-size: 3rem;\">\n      {{titulo_hero}}\n    <\/h1>\n  <\/header>\n  <div style=\"background: white; padding: 40px; border-radius: 12px; min-height: 400px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);\">\n    {{contenido_libre}}\n  <\/div>\n<\/div>\n\n[eds_component id=\"section-steps\"]\n\n[eds_component id=\"section-legal\"]",
+    "content_type": "html"
+}

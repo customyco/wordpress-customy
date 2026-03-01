@@ -1,0 +1,28 @@
+{
+    "template_name": "testchris",
+    "description": "",
+    "version": "1.0.0",
+    "variables": {
+        "titulo_chris": {
+            "type": "text",
+            "label": "Titulo_chris",
+            "default": ""
+        }
+    },
+    "tpl_blocks": [
+        {
+            "id": "b_1772010147811",
+            "name": "testchris",
+            "html": "[eds_component id=\"testchris\"]xddddddss",
+            "blkSchema": {
+                "titulo_chris": {
+                    "type": "text",
+                    "label": "Titulo_chris",
+                    "default": ""
+                }
+            }
+        }
+    ],
+    "content": "[eds_component id=\"testchris\"]xddddddss",
+    "content_type": "html"
+}

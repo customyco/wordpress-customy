@@ -1,0 +1,23 @@
+{
+    "name": "prueba_paid",
+    "description": "",
+    "category": "general",
+    "icon": "🧩",
+    "version": "1.0.0",
+    "tags": [],
+    "schema": {
+        "img_fondo_banner": {
+            "type": "text",
+            "label": "Img_fondo_banner",
+            "default": ""
+        },
+        "url_comprar": {
+            "type": "text",
+            "label": "Url_comprar",
+            "default": ""
+        }
+    },
+    "content": "\n<link href=\"https:\/\/fonts.googleapis.com\/css2?family=Montserrat:wght@400;500;600;700&display=swap\" rel=\"stylesheet\"\/>\n\n<div style=\"width:100%;background-image:url('{{img_fondo_banner}}');background-size:cover;background-position:center;padding:48px 24px;box-sizing:border-box;text-align:center;font-family:'Montserrat',sans-serif;\">\n\n  <!-- Título -->\n  <div style=\"font-size:clamp(22px,3vw,36px);font-weight:700;color:#fff;line-height:1.3;margin-bottom:24px;\">\n    Consigue tu SonoQR<br>ahora por solo $79.000\n  <\/div>\n\n  <!-- Beneficios -->\n  <div style=\"display:flex;justify-content:center;gap:48px;margin-bottom:32px;flex-wrap:wrap;\">\n    <span style=\"font-size:14px;color:#fff;font-weight:400;\">Envío gratis<\/span>\n    <span style=\"font-size:14px;color:#fff;font-weight:400;\">Entrega en 5-10 días<\/span>\n    <span style=\"font-size:14px;color:#fff;font-weight:400;\">Garantía incluida<\/span>\n  <\/div>\n\n  <!-- Botón -->\n  <div>\n    <a href=\"{{url_comprar}}\" style=\"display:inline-block;background:#e53935;color:#fff;font-family:'Montserrat',sans-serif;font-size:15px;font-weight:600;padding:14px 36px;border-radius:50px;text-decoration:none;cursor:pointer;\" onclick=\"window.location.href='{{url_comprar}}'\">Comprar ahora<\/a>\n  <\/div>\n\n<\/div>",
+    "content_mobile": "",
+    "content_type": "html"
+}

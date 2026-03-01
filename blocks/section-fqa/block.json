@@ -1,0 +1,63 @@
+{
+    "name": "section-fqa",
+    "description": "",
+    "category": "pos",
+    "icon": "🧩",
+    "version": "1.0.0",
+    "tags": [],
+    "schema": {
+        "img_fondo_fqa": {
+            "type": "text",
+            "label": "Img_fondo_fqa",
+            "default": ""
+        },
+        "titulo_fqa": {
+            "type": "text",
+            "label": "Titulo_fqa",
+            "default": ""
+        },
+        "pregunta_1": {
+            "type": "text",
+            "label": "Pregunta_1",
+            "default": ""
+        },
+        "respuesta_1": {
+            "type": "text",
+            "label": "Respuesta_1",
+            "default": ""
+        },
+        "pregunta_2": {
+            "type": "text",
+            "label": "Pregunta_2",
+            "default": ""
+        },
+        "respuesta_2": {
+            "type": "text",
+            "label": "Respuesta_2",
+            "default": ""
+        },
+        "pregunta_3": {
+            "type": "text",
+            "label": "Pregunta_3",
+            "default": ""
+        },
+        "respuesta_3": {
+            "type": "text",
+            "label": "Respuesta_3",
+            "default": ""
+        },
+        "pregunta_4": {
+            "type": "text",
+            "label": "Pregunta_4",
+            "default": ""
+        },
+        "respuesta_4": {
+            "type": "text",
+            "label": "Respuesta_4",
+            "default": ""
+        }
+    },
+    "content": "<style>body{margin:0;padding:0;}<\/style>\n<link href=\"https:\/\/fonts.googleapis.com\/css2?family=Montserrat:wght@400;500;700&display=swap\" rel=\"stylesheet\"\/>\n\n<div style=\"width:100vw;margin-left:calc(-50vw + 50%);position:relative;min-height:100vh;font-family:'Montserrat',sans-serif;box-sizing:border-box;background:#F3F3F3;overflow:hidden;\">\n\n  <!-- Imagen de fondo que ocupa todo el ancho -->\n  <img src=\"{{img_fondo_fqa}}\" alt=\"fondo\" style=\"position:absolute;bottom:0;left:0;width:100%;height:auto;display:block;filter:drop-shadow(0px 20px 40px rgba(0,0,0,0.15));\"\/>\n\n  <!-- Contenido encima -->\n  <div style=\"position:relative;z-index:1;display:flex;align-items:flex-start;min-height:100vh;\">\n\n    <!-- Columna izquierda: título -->\n    <div style=\"flex:0 0 40%;padding:60px 0 0 60px;\">\n      <div style=\"font-family:'Montserrat',sans-serif;font-size:48px;font-weight:700;color:#121E6C;line-height:1.2;max-width:260px;\">{{titulo_fqa}}<\/div>\n    <\/div>\n\n    <!-- Columna derecha: acordeón -->\n    <div style=\"flex:1;display:flex;flex-direction:column;justify-content:flex-start;gap:12px;padding:60px 60px 48px 0;\">\n\n      <!-- Item 1 -->\n      <div class=\"faq-wrap\" style=\"background:#fff;border-radius:50px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);\">\n        <div onclick=\"\n          var content=this.nextElementSibling;\n          var isOpen=content.style.display==='block';\n          document.querySelectorAll('.faq-c').forEach(function(el){el.style.display='none';});\n          document.querySelectorAll('.faq-wrap').forEach(function(el){el.style.borderRadius='50px';});\n          document.querySelectorAll('.faq-btn').forEach(function(el){el.innerHTML='+';});\n          if(!isOpen){content.style.display='block';this.parentElement.style.borderRadius='24px';this.querySelector('.faq-btn').innerHTML='−';}\n        \" style=\"display:flex;align-items:center;justify-content:space-between;padding:18px 20px 18px 28px;cursor:pointer;\">\n          <span style=\"font-size:15px;color:#333;font-weight:400;\">{{pregunta_1}}<\/span>\n          <span class=\"faq-btn\" style=\"background:#e53935;color:#fff;border-radius:50%;min-width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:300;flex-shrink:0;margin-left:12px;\">+<\/span>\n        <\/div>\n        <div class=\"faq-c\" style=\"display:none;padding:4px 28px 24px;font-size:14px;color:#1a237e;font-weight:500;line-height:1.7;\">{{respuesta_1}}<\/div>\n      <\/div>\n\n      <!-- Item 2 -->\n      <div class=\"faq-wrap\" style=\"background:#fff;border-radius:50px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);\">\n        <div onclick=\"\n          var content=this.nextElementSibling;\n          var isOpen=content.style.display==='block';\n          document.querySelectorAll('.faq-c').forEach(function(el){el.style.display='none';});\n          document.querySelectorAll('.faq-wrap').forEach(function(el){el.style.borderRadius='50px';});\n          document.querySelectorAll('.faq-btn').forEach(function(el){el.innerHTML='+';});\n          if(!isOpen){content.style.display='block';this.parentElement.style.borderRadius='24px';this.querySelector('.faq-btn').innerHTML='−';}\n        \" style=\"display:flex;align-items:center;justify-content:space-between;padding:18px 20px 18px 28px;cursor:pointer;\">\n          <span style=\"font-size:15px;color:#333;font-weight:400;\">{{pregunta_2}}<\/span>\n          <span class=\"faq-btn\" style=\"background:#e53935;color:#fff;border-radius:50%;min-width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:300;flex-shrink:0;margin-left:12px;\">+<\/span>\n        <\/div>\n        <div class=\"faq-c\" style=\"display:none;padding:4px 28px 24px;font-size:14px;color:#1a237e;font-weight:500;line-height:1.7;\">{{respuesta_2}}<\/div>\n      <\/div>\n\n      <!-- Item 3 -->\n      <div class=\"faq-wrap\" style=\"background:#fff;border-radius:50px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);\">\n        <div onclick=\"\n          var content=this.nextElementSibling;\n          var isOpen=content.style.display==='block';\n          document.querySelectorAll('.faq-c').forEach(function(el){el.style.display='none';});\n          document.querySelectorAll('.faq-wrap').forEach(function(el){el.style.borderRadius='50px';});\n          document.querySelectorAll('.faq-btn').forEach(function(el){el.innerHTML='+';});\n          if(!isOpen){content.style.display='block';this.parentElement.style.borderRadius='24px';this.querySelector('.faq-btn').innerHTML='−';}\n        \" style=\"display:flex;align-items:center;justify-content:space-between;padding:18px 20px 18px 28px;cursor:pointer;\">\n          <span style=\"font-size:15px;color:#333;font-weight:400;\">{{pregunta_3}}<\/span>\n          <span class=\"faq-btn\" style=\"background:#e53935;color:#fff;border-radius:50%;min-width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:300;flex-shrink:0;margin-left:12px;\">+<\/span>\n        <\/div>\n        <div class=\"faq-c\" style=\"display:none;padding:4px 28px 24px;font-size:14px;color:#1a237e;font-weight:500;line-height:1.7;\">{{respuesta_3}}<\/div>\n      <\/div>\n\n      <!-- Item 4 -->\n      <div class=\"faq-wrap\" style=\"background:#fff;border-radius:50px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);\">\n        <div onclick=\"\n          var content=this.nextElementSibling;\n          var isOpen=content.style.display==='block';\n          document.querySelectorAll('.faq-c').forEach(function(el){el.style.display='none';});\n          document.querySelectorAll('.faq-wrap').forEach(function(el){el.style.borderRadius='50px';});\n          document.querySelectorAll('.faq-btn').forEach(function(el){el.innerHTML='+';});\n          if(!isOpen){content.style.display='block';this.parentElement.style.borderRadius='24px';this.querySelector('.faq-btn').innerHTML='−';}\n        \" style=\"display:flex;align-items:center;justify-content:space-between;padding:18px 20px 18px 28px;cursor:pointer;\">\n          <span style=\"font-size:15px;color:#333;font-weight:400;\">{{pregunta_4}}<\/span>\n          <span class=\"faq-btn\" style=\"background:#e53935;color:#fff;border-radius:50%;min-width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:300;flex-shrink:0;margin-left:12px;\">+<\/span>\n        <\/div>\n        <div class=\"faq-c\" style=\"display:none;padding:4px 28px 24px;font-size:14px;color:#1a237e;font-weight:500;line-height:1.7;\">{{respuesta_4}}<\/div>\n      <\/div>\n\n    <\/div>\n  <\/div>\n<\/div>",
+    "content_mobile": "",
+    "content_type": "html"
+}

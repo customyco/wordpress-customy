@@ -16,11 +16,14 @@ final class EDS_Plugin
     public EDS_Template_Registry $templates;
     public EDS_Block_Registry $blocks;
     public EDS_Schema_Validator $validator;
+    public EDS_SEO_Manager $seo;
     public EDS_Variable_Engine $variables;
     public EDS_Conditional_Engine $conditionals;
     public EDS_Media_Handler $media;
     public EDS_Style_Injector $styles;
     public EDS_Page_Creator $creator;
+    public EDS_Revision_Manager $revisions;
+    public EDS_Gutenberg $gutenberg;
 
     private function __construct()
     {
@@ -38,9 +41,15 @@ final class EDS_Plugin
 
     private function init_components(): void
     {
+        // Require the revision manager if Autoload isn't covering it
+        require_once __DIR__ . '/class-eds-revision-manager.php';
+        require_once __DIR__ . '/class-eds-seo-manager.php';
+        $this->revisions = new EDS_Revision_Manager();
+
         $this->templates = new EDS_Template_Registry();
         $this->blocks = new EDS_Block_Registry();
         $this->validator = new EDS_Schema_Validator();
+        $this->seo = new EDS_SEO_Manager();
         $this->variables = new EDS_Variable_Engine();
         $this->conditionals = new EDS_Conditional_Engine();
         $this->media = new EDS_Media_Handler();
@@ -53,6 +62,9 @@ final class EDS_Plugin
             $this->media,
             $this->styles
         );
+
+        require_once __DIR__ . '/class-eds-gutenberg.php';
+        $this->gutenberg = new EDS_Gutenberg($this->blocks);
     }
 
     private function register_hooks(): void
@@ -76,6 +88,7 @@ final class EDS_Plugin
 
         // Auto-migrate existing templates to use dynamic component references
         add_action('admin_init', [$this, 'maybe_migrate_templates']);
+        add_action('admin_init', [$this, 'ensure_default_capabilities']);
 
         // Register Component Shortcode
         add_shortcode('eds_component', [$this, 'render_component_shortcode']);
@@ -127,7 +140,11 @@ final class EDS_Plugin
         });
 
         // Allow any CSS variable (--*) and CSS functions like var() to pass through KSES inline style checks
+        // ONLY inside EDS context.
         add_filter('safecss_filter_attr_allow_css', function (bool $allow_css, string $css_string): bool {
+            if (!$this->is_eds_context()) {
+                return $allow_css;
+            }
             // If the CSS string contains a CSS variable declaration or usage, allow it
             if (str_contains($css_string, '--') || str_contains($css_string, 'var(')) {
                 return true;
@@ -137,6 +154,10 @@ final class EDS_Plugin
 
         // Ensure style attributes are permitted on all allowed tags so KSES doesn't drop them entirely
         add_filter('wp_kses_allowed_html', function ($tags, $context) {
+            // Only apply globally if in an EDS context, otherwise it could weaken general security
+            if (!$this->is_eds_context()) {
+                return $tags;
+            }
             foreach ($tags as $tag => &$attributes) {
                 if (is_array($attributes)) {
                     $attributes['style'] = true;
@@ -161,6 +182,9 @@ final class EDS_Plugin
         // Ensure Elementor preview iframe gets the tokens 
         add_action('elementor/preview/enqueue_styles', [$this, 'output_design_tokens'], 5);
         add_action('wp_footer', [$this, 'output_footer_tracking'], 99);
+
+        // ── A/B Testing Page Router ───────────────────────────────────────────
+        add_action('template_redirect', [$this, 'ab_test_page_router'], 1);
     }
 
 
@@ -180,12 +204,12 @@ final class EDS_Plugin
             [
                 'methods' => WP_REST_Server::READABLE,
                 'callback' => [$this, 'get_tracking_settings'],
-                'permission_callback' => fn() => current_user_can('edit_pages'),
+                'permission_callback' => fn() => current_user_can('eds_manage_options'),
             ],
             [
                 'methods' => WP_REST_Server::EDITABLE,
                 'callback' => [$this, 'save_tracking_settings'],
-                'permission_callback' => fn() => current_user_can('edit_pages'),
+                'permission_callback' => fn() => current_user_can('eds_manage_options'),
             ],
         ]);
 
@@ -194,12 +218,40 @@ final class EDS_Plugin
             [
                 'methods' => WP_REST_Server::READABLE,
                 'callback' => [$this, 'get_design_tokens'],
-                'permission_callback' => fn() => current_user_can('edit_pages'),
+                'permission_callback' => fn() => current_user_can('eds_create_pages'),
             ],
             [
                 'methods' => WP_REST_Server::EDITABLE,
                 'callback' => [$this, 'save_design_tokens'],
-                'permission_callback' => fn() => current_user_can('edit_pages'),
+                'permission_callback' => fn() => current_user_can('eds_create_pages'),
+            ],
+        ]);
+
+        // Cloud Sync endpoints
+        register_rest_route('eds/v1', '/settings/sync', [
+            [
+                'methods' => WP_REST_Server::READABLE,
+                'callback' => [$this, 'get_sync_settings'],
+                'permission_callback' => fn() => current_user_can('eds_manage_options'),
+            ],
+            [
+                'methods' => WP_REST_Server::EDITABLE,
+                'callback' => [$this, 'save_sync_settings'],
+                'permission_callback' => fn() => current_user_can('eds_manage_options'),
+            ],
+        ]);
+
+        // RBAC Access Control endpoints
+        register_rest_route('eds/v1', '/settings/rbac', [
+            [
+                'methods' => WP_REST_Server::READABLE,
+                'callback' => [$this, 'get_rbac_settings'],
+                'permission_callback' => fn() => current_user_can('eds_manage_options'),
+            ],
+            [
+                'methods' => WP_REST_Server::EDITABLE,
+                'callback' => [$this, 'save_rbac_settings'],
+                'permission_callback' => fn() => current_user_can('eds_manage_options'),
             ],
         ]);
 
@@ -208,28 +260,31 @@ final class EDS_Plugin
             [
                 'methods' => WP_REST_Server::CREATABLE,
                 'callback' => [$this, 'generate_api_key'],
-                'permission_callback' => fn() => current_user_can('edit_pages'),
+                'permission_callback' => fn() => current_user_can('eds_manage_options'),
             ]
         ]);
 
-        // Debug Elementor Kit
-        register_rest_route('eds/v1', '/debug-kit', [
+        // User Search endpoint
+        register_rest_route('eds/v1', '/users/search', [
             [
                 'methods' => WP_REST_Server::READABLE,
-                'callback' => function () {
-                    if (!class_exists('\Elementor\Plugin'))
-                        return new WP_REST_Response('No elementor', 400);
-                    $kit = \Elementor\Plugin::$instance->kits_manager->get_active_kit_for_frontend();
-                    $raw_meta = get_post_meta($kit->get_id(), '_elementor_page_settings', true);
-                    return new WP_REST_Response([
-                        'id' => $kit->get_id(),
-                        'settings' => $kit->get_settings_for_display(),
-                        'raw_meta' => $raw_meta
-                    ], 200);
-                },
-                'permission_callback' => '__return_true'
+                'callback' => [$this, 'search_users'],
+                'permission_callback' => fn() => current_user_can('eds_manage_options'),
             ]
         ]);
+
+    }
+
+    private function is_eds_context(): bool
+    {
+        if (is_admin()) {
+            $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+            return $screen && $screen->id === 'toplevel_page_eds-design-system';
+        }
+        if (is_singular()) {
+            return (bool) get_post_meta(get_the_ID(), '_eds_template', true);
+        }
+        return false;
     }
 
     public function generate_api_key(WP_REST_Request $request): WP_REST_Response
@@ -239,18 +294,18 @@ final class EDS_Plugin
             return new WP_REST_Response(['message' => 'Not authenticated.'], 401);
         }
 
-        if (!current_user_can('manage_options')) {
+        if (!current_user_can('eds_manage_options')) {
             return new WP_REST_Response(['message' => 'Only administrators can generate an API Key.'], 403);
         }
 
         // Generate a 32-char secure random string
         $api_key = wp_generate_password(32, false, false);
 
-        // Store it globally (overwrites any previous key)
-        update_option('eds_api_key', $api_key);
+        // Store it globally (overwrites any previous key) hashed
+        update_option('eds_api_key', wp_hash_password($api_key));
 
         return new WP_REST_Response([
-            'message' => 'Custom API Key generated successfully.',
+            'message' => 'Custom API Key generated successfully. Save it securely.',
             'api_key' => $api_key
         ], 200);
     }
@@ -279,6 +334,66 @@ final class EDS_Plugin
         return new WP_REST_Response($settings, 200);
     }
 
+    /**
+     * Ensures the default roles (administrator, editor) always have the necessary EDS capabilities.
+     * This handles cases where the plugin was updated but not reactivated.
+     */
+    public function ensure_default_capabilities(): void
+    {
+        $admin_role = get_role('administrator');
+        if ($admin_role && !$admin_role->has_cap('eds_manage_options')) {
+            $admin_role->add_cap('eds_manage_options');
+            $admin_role->add_cap('eds_manage_templates');
+            $admin_role->add_cap('eds_create_pages');
+        }
+
+        $editor_role = get_role('editor');
+        if ($editor_role && !$editor_role->has_cap('eds_manage_templates')) {
+            // Editors get access to templates and pages by default, but not global settings
+            $editor_role->add_cap('eds_manage_templates');
+            $editor_role->add_cap('eds_create_pages');
+        }
+    }
+
+    public function get_sync_settings(): WP_REST_Response
+    {
+        $defaults = [
+            'environments' => []
+        ];
+        $saved = get_option('eds_sync_settings', $defaults);
+        if (is_string($saved)) {
+            $saved = json_decode($saved, true) ?? $defaults;
+        }
+        $settings = array_replace_recursive($defaults, $saved);
+        return new WP_REST_Response($settings, 200);
+    }
+
+    public function save_sync_settings(WP_REST_Request $request): WP_REST_Response
+    {
+        $params = $request->get_json_params();
+        if (!$params || !isset($params['environments'])) {
+            return new WP_REST_Response(['message' => 'Invalid data format.'], 400);
+        }
+
+        // Basic deduplication and cleanup
+        $clean_envs = [];
+        foreach ($params['environments'] as $env) {
+            if (!empty($env['name']) && !empty($env['url']) && !empty($env['token'])) {
+                $clean_envs[] = [
+                    'name' => sanitize_text_field($env['name']),
+                    'url' => esc_url_raw($env['url']),
+                    'token' => sanitize_text_field($env['token']) // Token acts as WP Application Password
+                ];
+            }
+        }
+
+        update_option('eds_sync_settings', [
+            'environments' => $clean_envs
+        ]);
+
+        return new WP_REST_Response(['message' => 'Entornos guardados correctamente.'], 200);
+    }
+
     public function get_design_tokens(): WP_REST_Response
     {
         $defaults = [
@@ -292,18 +407,209 @@ final class EDS_Plugin
         return new WP_REST_Response($saved, 200);
     }
 
+    public function get_rbac_settings(): WP_REST_Response
+    {
+        $roles = wp_roles()->roles;
+        $formatted_roles = [];
+
+        $target_caps = [
+            'eds_manage_options',
+            'eds_manage_templates',
+            'eds_create_pages'
+        ];
+
+        foreach ($roles as $role_id => $role_data) {
+            $has_caps = [];
+            foreach ($target_caps as $cap) {
+                $has_caps[$cap] = isset($role_data['capabilities'][$cap]) && $role_data['capabilities'][$cap] === true;
+            }
+
+            $formatted_roles[] = [
+                'id' => $role_id,
+                'name' => translate_user_role($role_data['name']),
+                'capabilities' => $has_caps
+            ];
+        }
+
+        // Users logic
+        $managed_users = get_option('eds_rbac_users', []);
+        $formatted_users = [];
+
+        if (is_array($managed_users) && !empty($managed_users)) {
+            foreach ($managed_users as $user_id) {
+                $user = get_userdata($user_id);
+                if ($user) {
+                    $has_caps = [];
+                    foreach ($target_caps as $cap) {
+                        $has_caps[$cap] = isset($user->allcaps[$cap]) && $user->allcaps[$cap] === true;
+                    }
+                    $formatted_users[] = [
+                        'id' => $user->ID,
+                        'name' => $user->display_name,
+                        'email' => $user->user_email,
+                        'capabilities' => $has_caps
+                    ];
+                }
+            }
+        }
+
+        return new WP_REST_Response([
+            'roles' => $formatted_roles,
+            'users' => $formatted_users
+        ], 200);
+    }
+
+    /**
+     * Search for users by a query string.
+     *
+     * @param WP_REST_Request $request Full data about the request.
+     * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
+     */
+    public function search_users(WP_REST_Request $request)
+    {
+        $search_query = $request->get_param('search');
+
+        if (empty($search_query)) {
+            return new WP_REST_Response(['message' => 'Search query cannot be empty.'], 400);
+        }
+
+        $args = [
+            'search' => '*' . esc_attr($search_query) . '*',
+            'search_columns' => ['user_login', 'user_nicename', 'user_email', 'display_name'],
+            'number' => 20, // Limit results
+            'fields' => ['ID', 'display_name', 'user_email'],
+        ];
+
+        $users = get_users($args);
+
+        $formatted_users = array_map(function ($user) {
+            return [
+                'id' => $user->ID,
+                'display_name' => $user->display_name,
+                'user_email' => $user->user_email,
+            ];
+        }, $users);
+
+        return new WP_REST_Response($formatted_users, 200);
+    }
+
+    public function save_rbac_settings(WP_REST_Request $request): WP_REST_Response
+    {
+        $params = $request->get_json_params();
+        if (!$params || !isset($params['roles']) || !is_array($params['roles'])) {
+            return new WP_REST_Response(['message' => 'Invalid data format.'], 400);
+        }
+
+        $target_caps = [
+            'eds_manage_options',
+            'eds_manage_templates',
+            'eds_create_pages'
+        ];
+
+        foreach ($params['roles'] as $role_data) {
+            $role_id = sanitize_text_field($role_data['id'] ?? '');
+            $role = get_role($role_id);
+
+            if (!$role)
+                continue;
+
+            // Cannot remove eds_manage_options from administrator
+            $is_admin = $role_id === 'administrator';
+
+            if (isset($role_data['capabilities']) && is_array($role_data['capabilities'])) {
+                foreach ($target_caps as $cap) {
+                    $grant = !empty($role_data['capabilities'][$cap]);
+
+                    if ($is_admin && $cap === 'eds_manage_options') {
+                        $grant = true; // Force admin to always have manage options
+                    }
+
+                    if ($grant) {
+                        $role->add_cap($cap);
+                    } else {
+                        $role->remove_cap($cap);
+                    }
+                }
+            }
+        }
+
+        // Process Users
+        $current_managed_users = get_option('eds_rbac_users', []);
+        $new_managed_users = [];
+
+        if (isset($params['users']) && is_array($params['users'])) {
+            foreach ($params['users'] as $user_data) {
+                if (empty($user_data['id']))
+                    continue;
+
+                $user_id = intval($user_data['id']);
+                $user = get_userdata($user_id);
+
+                if (!$user)
+                    continue;
+
+                $new_managed_users[] = $user_id;
+
+                if (isset($user_data['capabilities']) && is_array($user_data['capabilities'])) {
+                    foreach ($target_caps as $cap) {
+                        $grant = !empty($user_data['capabilities'][$cap]);
+
+                        if ($grant) {
+                            $user->add_cap($cap);
+                        } else {
+                            $user->remove_cap($cap);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Clean up users that were removed from the custom list
+        $removed_users = array_diff($current_managed_users, $new_managed_users);
+        foreach ($removed_users as $user_id) {
+            $user = get_userdata($user_id);
+            if ($user) {
+                foreach ($target_caps as $cap) {
+                    $user->remove_cap($cap);
+                }
+            }
+        }
+
+        update_option('eds_rbac_users', array_unique($new_managed_users));
+
+        return new WP_REST_Response(['message' => 'Permisos guardados correctamente.'], 200);
+    }
+
     public function save_tracking_settings(WP_REST_Request $request): WP_REST_Response
     {
         $data = $request->get_json_params();
+
+        // GTM Container validation
+        $gtm_id = $data['providers']['gtm']['container_id'] ?? '';
+        $gtm_id = preg_match('/^GTM-[A-Z0-9]+$/', $gtm_id) ? $gtm_id : '';
+
+        // Meta Pixel validation
+        $pixel_id = $data['providers']['meta_pixel']['pixel_id'] ?? '';
+        $pixel_id = preg_match('/^\d+$/', $pixel_id) ? $pixel_id : '';
+
+        // Custom script KSES sanitization
+        $custom_script = $data['providers']['custom']['script'] ?? '';
+        if (!current_user_can('unfiltered_html')) {
+            $custom_script = wp_kses($custom_script, [
+                'script' => ['src' => true, 'async' => true, 'defer' => true, 'type' => true, 'id' => true],
+                'noscript' => [],
+            ]);
+        }
+
         $sanitized = [
             'providers' => [
                 'gtm' => [
                     'enabled' => !empty($data['providers']['gtm']['enabled']),
-                    'container_id' => sanitize_text_field($data['providers']['gtm']['container_id'] ?? ''),
+                    'container_id' => $gtm_id,
                 ],
                 'meta_pixel' => [
                     'enabled' => !empty($data['providers']['meta_pixel']['enabled']),
-                    'pixel_id' => sanitize_text_field($data['providers']['meta_pixel']['pixel_id'] ?? ''),
+                    'pixel_id' => $pixel_id,
                 ],
                 'segment' => [
                     'enabled' => !empty($data['providers']['segment']['enabled']),
@@ -311,7 +617,7 @@ final class EDS_Plugin
                 ],
                 'custom' => [
                     'enabled' => !empty($data['providers']['custom']['enabled']),
-                    'script' => $data['providers']['custom']['script'] ?? '',
+                    'script' => $custom_script,
                 ],
             ],
             'events' => [
@@ -337,9 +643,11 @@ final class EDS_Plugin
         if (!empty($data['colors']) && is_array($data['colors'])) {
             foreach ($data['colors'] as $color) {
                 if (!empty($color['name']) && !empty($color['value'])) {
+                    // Prevent CSS injection breakout payloads (stored XSS/defacement)
+                    $clean_value = str_replace(['{', '}', ';'], '', $color['value']);
                     $sanitized['colors'][] = [
                         'name' => sanitize_text_field($color['name']),
-                        'value' => sanitize_text_field($color['value'])
+                        'value' => sanitize_text_field($clean_value)
                     ];
                 }
             }
@@ -348,11 +656,12 @@ final class EDS_Plugin
         if (!empty($data['typography']) && is_array($data['typography'])) {
             foreach ($data['typography'] as $typo) {
                 if (!empty($typo['name'])) {
+                    $clean_size = str_replace(['{', '}', ';'], '', $typo['size'] ?? '');
                     $sanitized['typography'][] = [
                         'name' => sanitize_text_field($typo['name']),
                         'family' => sanitize_text_field($typo['family'] ?? 'Montserrat'),
                         'weight' => sanitize_text_field($typo['weight'] ?? '400'),
-                        'size' => sanitize_text_field($typo['size'] ?? '')
+                        'size' => sanitize_text_field($clean_size)
                     ];
                 }
             }
@@ -397,11 +706,51 @@ final class EDS_Plugin
             }
         }
 
+        // Bust EDS internal rendered CSS cache
+        delete_transient('eds_rendered_css');
+
+        // Purge popular 3rd party caching mechanisms
+        $this->purge_third_party_caches();
+
         return new WP_REST_Response(['message' => 'Design System tokens saved.'], 200);
+    }
+
+    /**
+     * Attempts to purge the entire site cache for supported third-party optimization plugins.
+     * This guarantees the frontend users see the updated CSS Variables instantly.
+     */
+    private function purge_third_party_caches(): void
+    {
+        // 1. WP Rocket
+        if (function_exists('rocket_clean_domain')) {
+            rocket_clean_domain();
+        }
+
+        // 2. LiteSpeed Cache
+        if (class_exists('LiteSpeed_Cache_API') && method_exists('LiteSpeed_Cache_API', 'purge_all')) {
+            \LiteSpeed_Cache_API::purge_all();
+        }
+
+        // 3. Autoptimize
+        if (class_exists('autoptimizeCache')) {
+            \autoptimizeCache::clearall();
+        }
+
+        // 4. W3 Total Cache
+        if (function_exists('w3tc_flush_all')) {
+            w3tc_flush_all();
+        }
     }
 
     public function output_design_tokens(): void
     {
+        // Check for minified cache first to avoid repetitive processing
+        $cached_css = get_transient('eds_rendered_css');
+        if ($cached_css !== false) {
+            echo $cached_css;
+            return;
+        }
+
         $tokens = get_option('eds_design_tokens', []);
         if (is_string($tokens)) {
             $tokens = json_decode($tokens, true);
@@ -411,8 +760,9 @@ final class EDS_Plugin
             return; // Nothing to inject
         }
 
-        echo "\n<!-- EDS Design System Tokens -->\n";
-        echo "<style id=\"eds-design-tokens\">\n:root {\n";
+        // Build minified string directly instead of pretty-printing
+        ob_start();
+        echo "<style id=\"eds-design-tokens\">:root{";
 
         if (!empty($tokens['colors'])) {
             foreach ($tokens['colors'] as $color) {
@@ -422,7 +772,7 @@ final class EDS_Plugin
                     $var_name = '-' . ltrim($var_name, '-');
                     $var_name = '-' . $var_name;
                 }
-                echo "    " . esc_html($var_name) . ": " . esc_html($color['value']) . ";\n";
+                echo esc_html($var_name) . ":" . esc_html($color['value']) . ";";
             }
         }
 
@@ -440,15 +790,124 @@ final class EDS_Plugin
                 $size_var = $base_name . '-font-size';
 
                 // Print variables ensuring correct fallback font families just in case
-                echo "    " . esc_html($family_var) . ": '" . esc_attr($typo['family']) . "', sans-serif;\n";
-                echo "    " . esc_html($weight_var) . ": " . esc_attr($typo['weight']) . ";\n";
+                echo esc_html($family_var) . ":'" . esc_attr($typo['family']) . "',sans-serif;";
+                echo esc_html($weight_var) . ":" . esc_attr($typo['weight']) . ";";
                 if (!empty($typo['size'])) {
-                    echo "    " . esc_html($size_var) . ": " . esc_attr($typo['size']) . ";\n";
+                    echo esc_html($size_var) . ":" . esc_attr($typo['size']) . ";";
                 }
             }
         }
 
-        echo "}\n</style>\n";
+        echo "}</style>";
+
+        $css = ob_get_clean();
+
+        // Final aggressive minification to strip newlines and tabs
+        $css = str_replace(["\r", "\n", "\t"], '', $css);
+
+        $final_output = "<!-- EDS Design System Tokens -->\n" . $css . "\n";
+
+        // Cache indefinitely (deleted explicitly on save)
+        set_transient('eds_rendered_css', $final_output);
+
+        echo $final_output;
+    }
+
+    /**
+     * Transparently swap WP globals if the current page has an active A/B test
+     * and the stochastic dice rolls for the Variant B page.
+     */
+    public function ab_test_page_router(): void
+    {
+        if (is_admin() || !is_singular('page')) {
+            return;
+        }
+
+        $post_id = get_the_ID();
+        if (!$post_id)
+            return;
+
+        $ab_meta = get_post_meta($post_id, '_eds_ab_test', true);
+
+        if (empty($ab_meta) || empty($ab_meta['active'])) {
+            return;
+        }
+
+        $variants = [];
+        if (!empty($ab_meta['variants']) && is_array($ab_meta['variants'])) {
+            $variants = $ab_meta['variants'];
+        } elseif (!empty($ab_meta['target_page_id'])) {
+            $variants[] = [
+                'target_page_id' => $ab_meta['target_page_id'],
+                'weight' => $ab_meta['weight'] ?? 50
+            ];
+        }
+
+        if (empty($variants)) {
+            return;
+        }
+
+        $cookie_name = 'eds_ab_route_' . $post_id;
+        $chosen_route = $_COOKIE[$cookie_name] ?? null;
+
+        if (!$chosen_route) {
+            $rand = mt_rand(1, 100);
+
+            $cumulative_weight = 0;
+            $chosen_route = 'A'; // Original is A
+
+            foreach ($variants as $index => $v) {
+                $cumulative_weight += (int) ($v['weight'] ?? 0);
+                if ($rand <= $cumulative_weight) {
+                    $chosen_route = chr(66 + $index); // B=0, C=1...
+                    break;
+                }
+            }
+
+            if (!headers_sent()) {
+                setcookie($cookie_name, $chosen_route, time() + 2592000, defined('COOKIEPATH') ? COOKIEPATH : '/', defined('COOKIE_DOMAIN') ? COOKIE_DOMAIN : '', is_ssl());
+                $_COOKIE[$cookie_name] = $chosen_route;
+            }
+        }
+
+        $target_id = $post_id;
+        if ($chosen_route !== 'A') {
+            $index = ord($chosen_route) - 66; // 'B' -> 0, 'C' -> 1
+            if (isset($variants[$index])) {
+                $target_id = (int) $variants[$index]['target_page_id'];
+            }
+        }
+
+        // Inject tracking for the impression into HEAD
+        add_action('wp_head', function () use ($post_id, $target_id, $chosen_route) {
+            echo sprintf(
+                "<script>
+                window.dataLayer = window.dataLayer || [];
+                window.dataLayer.push({
+                    'event': 'ab_test_impression',
+                    'original_page_id': %d,
+                    'rendered_page_id': %d,
+                    'variant': '%s'
+                });
+                </script>\n",
+                $post_id,
+                $target_id,
+                esc_js($chosen_route)
+            );
+        }, 1);
+
+        // If Variant B won, swap the globals BEFORE Elementor or the theme boots up
+        if ($target_id !== $post_id) {
+            global $wp_query, $post;
+            $target_post = get_post($target_id);
+            if ($target_post) {
+                $post = $target_post;
+                $wp_query->post = $target_post;
+                $wp_query->posts = [$target_post];
+                $wp_query->queried_object = $target_post;
+                $wp_query->queried_object_id = $target_id;
+            }
+        }
     }
 
     public function output_head_tracking(): void
@@ -719,43 +1178,66 @@ HTML;
         $post_id = get_the_ID();
         if ($post_id) {
             $page_data = $this->creator->get_page_data($post_id);
-            if ($page_data && !empty($page_data['variables'])) {
-                $variables = $page_data['variables'];
+            if ($page_data) {
+                $variables = $page_data['variables'] ?? [];
 
-                // Find all {{variable}} tags in the component content
-                preg_match_all('/\{\{([\w\.]+)\}\}/', $content, $matches);
-                if (!empty($matches[1])) {
-                    $search = [];
-                    $replace = [];
-                    foreach (array_unique($matches[1]) as $var_path) {
-                        $search[] = '{{' . $var_path . '}}';
 
-                        // Resolve dot notation for variables e.g. "hero.title"
-                        $keys = explode('.', $var_path);
-                        $val = $variables;
-                        foreach ($keys as $key) {
-                            if (is_array($val) && isset($val[$key])) {
-                                $val = $val[$key];
+
+                if (!empty($variables)) {
+                    // Find all {{variable}} tags in the component content
+                    preg_match_all('/\{\{([\w\.]+)\}\}/', $content, $matches);
+                    if (!empty($matches[1])) {
+                        $search = [];
+                        $replace = [];
+                        foreach (array_unique($matches[1]) as $var_path) {
+                            $search[] = '{{' . $var_path . '}}';
+
+                            // Resolve dot notation for variables e.g. "hero.title"
+                            $keys = explode('.', $var_path);
+                            $val = $variables;
+                            foreach ($keys as $key) {
+                                if (is_array($val) && isset($val[$key])) {
+                                    $val = $val[$key];
+                                } else {
+                                    $val = '';
+                                    break;
+                                }
+                            }
+
+                            // Handle arrays (e.g. repeaters) by JSON encoding them,
+                            // or just stringify scalar values.
+                            if (is_array($val)) {
+                                $replace[] = ''; // Block HTML strings generally don't render raw arrays
                             } else {
-                                $val = '';
-                                break;
+                                $val_str = (string) $val;
+
+                                // Integración directa con ACF
+                                if (str_starts_with(trim($val_str), '{{acf:') && str_ends_with(trim($val_str), '}}') && function_exists('get_field')) {
+                                    $acf_field = substr(trim($val_str), 6, -2);
+                                    $acf_val = get_field($acf_field, $post_id);
+
+                                    if (is_array($acf_val)) {
+                                        // Make a best guess for ACF array returns like Images/Files
+                                        if (isset($acf_val['url'])) {
+                                            $val_str = $acf_val['url'];
+                                        } else {
+                                            $val_str = ''; // Cannot render deep arrays directly in HTML without logic
+                                        }
+                                    } else {
+                                        $val_str = (string) $acf_val;
+                                    }
+                                }
+
+                                $replace[] = esc_html($val_str); // Escaping variables against Stored XSS
                             }
                         }
-
-                        // Handle arrays (e.g. repeaters) by JSON encoding them,
-                        // or just stringify scalar values.
-                        if (is_array($val)) {
-                            $replace[] = ''; // Block HTML strings generally don't render raw arrays
-                        } else {
-                            $replace[] = (string) $val;
-                        }
+                        $content = str_replace($search, $replace, $content);
                     }
-                    $content = str_replace($search, $replace, $content);
                 }
             }
         }
 
-        return $content;
+        return wp_kses_post($content);
     }
 
     /**

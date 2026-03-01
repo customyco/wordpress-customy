@@ -1,0 +1,158 @@
+{
+    "name": "section_footer",
+    "description": "",
+    "category": "general",
+    "icon": "🧩",
+    "version": "1.0.0",
+    "tags": [],
+    "schema": {
+        "imagen_fondo_footer": {
+            "type": "text",
+            "label": "Imagen_fondo_footer",
+            "default": ""
+        },
+        "link_link_pago": {
+            "type": "text",
+            "label": "Link_link_pago",
+            "default": ""
+        },
+        "link_boton_depagos": {
+            "type": "text",
+            "label": "Link_boton_depagos",
+            "default": ""
+        },
+        "link_qr_bold": {
+            "type": "text",
+            "label": "Link_qr_bold",
+            "default": ""
+        },
+        "link_cuenta_bold": {
+            "type": "text",
+            "label": "Link_cuenta_bold",
+            "default": ""
+        },
+        "link_tarjeta_debito": {
+            "type": "text",
+            "label": "Link_tarjeta_debito",
+            "default": ""
+        },
+        "link_tarjeta_credito": {
+            "type": "text",
+            "label": "Link_tarjeta_credito",
+            "default": ""
+        },
+        "link_pos": {
+            "type": "text",
+            "label": "Link_pos",
+            "default": ""
+        },
+        "link_tarifas": {
+            "type": "text",
+            "label": "Link_tarifas",
+            "default": ""
+        },
+        "link_academia": {
+            "type": "text",
+            "label": "Link_academia",
+            "default": ""
+        },
+        "link_impulso": {
+            "type": "text",
+            "label": "Link_impulso",
+            "default": ""
+        },
+        "link_centro_ayuda": {
+            "type": "text",
+            "label": "Link_centro_ayuda",
+            "default": ""
+        },
+        "link_legal_privacidad": {
+            "type": "text",
+            "label": "Link_legal_privacidad",
+            "default": ""
+        },
+        "link_mapa_sitio": {
+            "type": "text",
+            "label": "Link_mapa_sitio",
+            "default": ""
+        },
+        "link_nosotros": {
+            "type": "text",
+            "label": "Link_nosotros",
+            "default": ""
+        },
+        "link_trabaja": {
+            "type": "text",
+            "label": "Link_trabaja",
+            "default": ""
+        },
+        "link_telefono": {
+            "type": "text",
+            "label": "Link_telefono",
+            "default": ""
+        },
+        "link_whatsapp": {
+            "type": "text",
+            "label": "Link_whatsapp",
+            "default": ""
+        },
+        "link_email": {
+            "type": "text",
+            "label": "Link_email",
+            "default": ""
+        },
+        "link_puntos_venta": {
+            "type": "text",
+            "label": "Link_puntos_venta",
+            "default": ""
+        },
+        "logo_bold": {
+            "type": "text",
+            "label": "Logo_bold",
+            "default": ""
+        },
+        "link_instagram": {
+            "type": "text",
+            "label": "Link_instagram",
+            "default": ""
+        },
+        "icono_instagram": {
+            "type": "text",
+            "label": "Icono_instagram",
+            "default": ""
+        },
+        "link_facebook": {
+            "type": "text",
+            "label": "Link_facebook",
+            "default": ""
+        },
+        "icono_facebook": {
+            "type": "text",
+            "label": "Icono_facebook",
+            "default": ""
+        },
+        "link_youtube": {
+            "type": "text",
+            "label": "Link_youtube",
+            "default": ""
+        },
+        "icono_youtube": {
+            "type": "text",
+            "label": "Icono_youtube",
+            "default": ""
+        },
+        "link_linkedin": {
+            "type": "text",
+            "label": "Link_linkedin",
+            "default": ""
+        },
+        "icono_linkedin": {
+            "type": "text",
+            "label": "Icono_linkedin",
+            "default": ""
+        }
+    },
+    "content": "<div style=\"width:100%;background-image:url('{{imagen_fondo_footer}}');background-size:cover;background-position:center;font-family:'Montserrat',sans-serif;padding:48px 40px 0;box-sizing:border-box\">\n  <link href=\"https:\/\/fonts.googleapis.com\/css2?family=Montserrat:wght@400;500;700&display=swap\" rel=\"stylesheet\"\/>\n\n  <!-- Columnas superiores -->\n  <div style=\"display:flex;gap:24px;justify-content:space-between;flex-wrap:nowrap;margin-bottom:40px\">\n\n    <!-- Productos -->\n    <div style=\"flex:1\">\n      <div style=\"font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;color:#fff;margin-bottom:20px\">Productos<\/div>\n      <div style=\"display:flex;flex-direction:column;gap:12px\">\n        <a href=\"{{link_datáfonos}}\" style=\"font-family:'Montserrat',sans-serif;font-size:13px;color:#fff;font-weight:400;text-decoration:none\">Datáfonos<\/a>\n        <a href=\"{{link_link_pago}}\" style=\"font-family:'Montserrat',sans-serif;font-size:13px;color:#fff;font-weight:400;text-decoration:none\">Link de pago<\/a>\n        <a href=\"{{link_boton_depagos}}\" style=\"font-family:'Montserrat',sans-serif;font-size:13px;color:#fff;font-weight:400;text-decoration:none\">Botón depagos<\/a>\n        <a href=\"{{link_qr_bold}}\" style=\"font-family:'Montserrat',sans-serif;font-size:13px;color:#fff;font-weight:400;text-decoration:none\">QR Bold<\/a>\n        <a href=\"{{link_cuenta_bold}}\" style=\"font-family:'Montserrat',sans-serif;font-size:13px;color:#fff;font-weight:400;text-decoration:none\">Cuenta Bold<\/a>\n        <a href=\"{{link_tarjeta_debito}}\" style=\"font-family:'Montserrat',sans-serif;font-size:13px;color:#fff;font-weight:400;text-decoration:none\">Tarjeta débito<\/a>\n        <a href=\"{{link_tarjeta_credito}}\" style=\"font-family:'Montserrat',sans-serif;font-size:13px;color:#fff;font-weight:400;text-decoration:none\">Tarjeta de crédito<\/a>\n        <a href=\"{{link_pos}}\" style=\"font-family:'Montserrat',sans-serif;font-size:13px;color:#fff;font-weight:400;text-decoration:none\">POS<\/a>\n      <\/div>\n    <\/div>\n\n    <!-- Recursos -->\n    <div style=\"flex:1\">\n      <div style=\"font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;color:#fff;margin-bottom:20px\">Recursos<\/div>\n      <div style=\"display:flex;flex-direction:column;gap:12px\">\n        <a href=\"{{link_tarifas}}\" style=\"font-family:'Montserrat',sans-serif;font-size:13px;color:#fff;font-weight:400;text-decoration:none\">Tarifas<\/a>\n        <a href=\"{{link_academia}}\" style=\"font-family:'Montserrat',sans-serif;font-size:13px;color:#fff;font-weight:400;text-decoration:none\">Academia<\/a>\n        <a href=\"{{link_impulso}}\" style=\"font-family:'Montserrat',sans-serif;font-size:13px;color:#fff;font-weight:400;text-decoration:none\">Impulso<\/a>\n      <\/div>\n    <\/div>\n\n    <!-- Ayuda -->\n    <div style=\"flex:1\">\n      <div style=\"font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;color:#fff;margin-bottom:20px\">Ayuda<\/div>\n      <div style=\"display:flex;flex-direction:column;gap:12px\">\n        <a href=\"{{link_centro_ayuda}}\" style=\"font-family:'Montserrat',sans-serif;font-size:13px;color:#fff;font-weight:400;text-decoration:none\">Centro de ayuda<\/a>\n        <a href=\"{{link_legal_privacidad}}\" style=\"font-family:'Montserrat',sans-serif;font-size:13px;color:#fff;font-weight:400;text-decoration:none\">Legal y privacidad<\/a>\n        <a href=\"{{link_mapa_sitio}}\" style=\"font-family:'Montserrat',sans-serif;font-size:13px;color:#fff;font-weight:400;text-decoration:none\">Mapa de sitio<\/a>\n      <\/div>\n    <\/div>\n\n    <!-- Sobre Bold -->\n    <div style=\"flex:1\">\n      <div style=\"font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;color:#fff;margin-bottom:20px\">Sobre Bold<\/div>\n      <div style=\"display:flex;flex-direction:column;gap:12px\">\n        <a href=\"{{link_nosotros}}\" style=\"font-family:'Montserrat',sans-serif;font-size:13px;color:#fff;font-weight:400;text-decoration:none\">Nosotros<\/a>\n        <a href=\"{{link_trabaja}}\" style=\"font-family:'Montserrat',sans-serif;font-size:13px;color:#fff;font-weight:400;text-decoration:none\">Trabaja con nosotros<\/a>\n      <\/div>\n    <\/div>\n\n    <!-- Contáctanos -->\n    <div style=\"flex:1\">\n      <div style=\"font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;color:#fff;margin-bottom:20px\">Contáctanos<\/div>\n      <div style=\"display:flex;flex-direction:column;gap:16px\">\n        <div>\n          <div style=\"font-family:'Montserrat',sans-serif;font-size:13px;color:#fff;font-weight:400;margin-bottom:4px\">Llámanos<\/div>\n          <a href=\"{{link_telefono}}\" style=\"font-family:'Montserrat',sans-serif;font-size:13px;color:#fff;font-weight:400;text-decoration:underline\">(601) 508 5776<\/a>\n        <\/div>\n        <div>\n          <div style=\"font-family:'Montserrat',sans-serif;font-size:13px;color:#fff;font-weight:400;margin-bottom:4px\">Escríbenos a WhatsApp<\/div>\n          <a href=\"{{link_whatsapp}}\" style=\"font-family:'Montserrat',sans-serif;font-size:13px;color:#fff;font-weight:400;text-decoration:underline\">(+57) 318 586 5168<\/a>\n        <\/div>\n        <div>\n          <div style=\"font-family:'Montserrat',sans-serif;font-size:13px;color:#fff;font-weight:400;margin-bottom:4px\">Email<\/div>\n          <a href=\"{{link_email}}\" style=\"font-family:'Montserrat',sans-serif;font-size:13px;color:#fff;font-weight:400;text-decoration:underline\">ventas@bold.co<\/a>\n        <\/div>\n        <div>\n          <div style=\"font-family:'Montserrat',sans-serif;font-size:13px;color:#fff;font-weight:400;margin-bottom:4px\">Visítanos<\/div>\n          <a href=\"{{link_puntos_venta}}\" style=\"font-family:'Montserrat',sans-serif;font-size:13px;color:#fff;font-weight:400;text-decoration:underline\">Ver puntos de venta<\/a>\n        <\/div>\n      <\/div>\n    <\/div>\n\n  <\/div>\n\n  <!-- Línea divisora -->\n  <div style=\"border-top:1px solid rgba(255,255,255,0.3);margin:0 0 24px\"><\/div>\n\n  <!-- Logo + redes -->\n  <div style=\"display:flex;align-items:center;justify-content:space-between;margin-bottom:24px\">\n    <img src=\"{{logo_bold}}\" alt=\"Bold\" style=\"height:32px;object-fit:contain\"\/>\n    <div style=\"display:flex;gap:20px;align-items:center\">\n      <a href=\"{{link_instagram}}\"><img src=\"{{icono_instagram}}\" alt=\"Instagram\" style=\"width:24px;height:24px;object-fit:contain\"\/><\/a>\n      <a href=\"{{link_facebook}}\"><img src=\"{{icono_facebook}}\" alt=\"Facebook\" style=\"width:24px;height:24px;object-fit:contain\"\/><\/a>\n      <a href=\"{{link_youtube}}\"><img src=\"{{icono_youtube}}\" alt=\"YouTube\" style=\"width:24px;height:24px;object-fit:contain\"\/><\/a>\n      <a href=\"{{link_linkedin}}\"><img src=\"{{icono_linkedin}}\" alt=\"LinkedIn\" style=\"width:24px;height:24px;object-fit:contain\"\/><\/a>\n    <\/div>\n  <\/div>\n\n  <!-- Línea divisora -->\n  <div style=\"border-top:1px solid rgba(255,255,255,0.3);margin:0 0 0\"><\/div>\n<br>\n\n<\/div>",
+    "content_mobile": "",
+    "content_type": "html"
+}

@@ -292,4 +292,4 @@ composer install
 
 ## 📄 Licencia
 
-GPL v2 o posterior. Libre para usar en cualquier WordPress.
+Propietaria / Todos los derechos reservados. Queda estrictamente prohibida su distribución, copia, modificación o uso sin autorización expresa.

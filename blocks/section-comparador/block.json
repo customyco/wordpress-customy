@@ -1,0 +1,123 @@
+{
+    "name": "section-comparador",
+    "description": "",
+    "category": "pos",
+    "icon": "🧩",
+    "version": "1.0.0",
+    "tags": [],
+    "schema": {
+        "imagen_antes": {
+            "type": "text",
+            "label": "Imagen_antes",
+            "default": ""
+        },
+        "imagen_despues": {
+            "type": "text",
+            "label": "Imagen_despues",
+            "default": ""
+        },
+        "titulo_antes": {
+            "type": "text",
+            "label": "Titulo_antes",
+            "default": ""
+        },
+        "titulo_despues": {
+            "type": "text",
+            "label": "Titulo_despues",
+            "default": ""
+        },
+        "icono_x": {
+            "type": "text",
+            "label": "Icono_x",
+            "default": ""
+        },
+        "antes_1": {
+            "type": "text",
+            "label": "Antes_1",
+            "default": ""
+        },
+        "icono_check": {
+            "type": "text",
+            "label": "Icono_check",
+            "default": ""
+        },
+        "despues_1": {
+            "type": "text",
+            "label": "Despues_1",
+            "default": ""
+        },
+        "antes_2": {
+            "type": "text",
+            "label": "Antes_2",
+            "default": ""
+        },
+        "despues_2": {
+            "type": "text",
+            "label": "Despues_2",
+            "default": ""
+        },
+        "antes_3": {
+            "type": "text",
+            "label": "Antes_3",
+            "default": ""
+        },
+        "despues_3": {
+            "type": "text",
+            "label": "Despues_3",
+            "default": ""
+        },
+        "antes_4": {
+            "type": "text",
+            "label": "Antes_4",
+            "default": ""
+        },
+        "despues_4": {
+            "type": "text",
+            "label": "Despues_4",
+            "default": ""
+        },
+        "antes_5": {
+            "type": "text",
+            "label": "Antes_5",
+            "default": ""
+        },
+        "despues_5": {
+            "type": "text",
+            "label": "Despues_5",
+            "default": ""
+        },
+        "antes_6": {
+            "type": "text",
+            "label": "Antes_6",
+            "default": ""
+        },
+        "despues_6": {
+            "type": "text",
+            "label": "Despues_6",
+            "default": ""
+        },
+        "antes_7": {
+            "type": "text",
+            "label": "Antes_7",
+            "default": ""
+        },
+        "despues_7": {
+            "type": "text",
+            "label": "Despues_7",
+            "default": ""
+        },
+        "link_boton": {
+            "type": "text",
+            "label": "Link_boton",
+            "default": ""
+        },
+        "texto_boton": {
+            "type": "text",
+            "label": "Texto_boton",
+            "default": ""
+        }
+    },
+    "content": "<div style=\"width:100%;margin:0 auto;overflow:hidden;font-family:'Montserrat',sans-serif;background:#fff;padding:48px 40px;box-sizing:border-box\">\n  <link href=\"https:\/\/fonts.googleapis.com\/css2?family=Montserrat:wght@400;500;700&display=swap\" rel=\"stylesheet\"\/>\n  <!-- Imágenes -->\n  <div style=\"display:flex;gap:24px;margin-bottom:32px\">\n    <div style=\"flex:1;border-radius:16px;overflow:hidden\">\n      <img src=\"{{imagen_antes}}\" alt=\"Antes de Bold POS\" style=\"width:100%;height:auto;display:block\"\/>\n    <\/div>\n    <div style=\"flex:1;border-radius:16px;overflow:hidden\">\n      <img src=\"{{imagen_despues}}\" alt=\"Con Bold POS\" style=\"width:100%;height:auto;display:block\"\/>\n    <\/div>\n  <\/div>\n\n  <!-- Subtítulos columnas -->\n  <div style=\"display:flex;gap:60px;margin-bottom:8px\">\n    <div style=\"flex:1;font-family:'Montserrat',sans-serif;font-size:clamp(16px,1.8vw,24px);font-weight:400;color:#121E6C\">{{titulo_antes}}<\/div>\n    <div style=\"flex:1;font-family:'Montserrat',sans-serif;font-size:clamp(16px,1.8vw,24px);font-weight:400;color:#121E6C\">{{titulo_despues}}<\/div>\n  <\/div>\n\n  <!-- Filas comparativas -->\n  <div style=\"display:flex;flex-direction:column;gap:0\">\n\n    <!-- Fila 1 - con fondo -->\n    <div style=\"display:flex;gap:60px;background:#F7F8FB;border-radius:50px;padding:16px 48px\">\n      <div style=\"flex:1;display:flex;align-items:center;gap:12px\">\n        <img src=\"{{icono_x}}\" alt=\"x\" style=\"width:20px;height:20px;object-fit:contain;flex-shrink:0\"\/>\n        <span style=\"font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,14px);color:#333;font-weight:400\">{{antes_1}}<\/span>\n      <\/div>\n      <div style=\"flex:1;display:flex;align-items:center;gap:12px\">\n        <img src=\"{{icono_check}}\" alt=\"check\" style=\"width:20px;height:20px;object-fit:contain;flex-shrink:0\"\/>\n        <span style=\"font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,14px);color:#333;font-weight:400\">{{despues_1}}<\/span>\n      <\/div>\n    <\/div>\n\n    <!-- Fila 2 - sin fondo -->\n    <div style=\"display:flex;gap:60px;padding:16px 48px\">\n      <div style=\"flex:1;display:flex;align-items:center;gap:12px\">\n        <img src=\"{{icono_x}}\" alt=\"x\" style=\"width:20px;height:20px;object-fit:contain;flex-shrink:0\"\/>\n        <span style=\"font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,14px);color:#333;font-weight:400\">{{antes_2}}<\/span>\n      <\/div>\n      <div style=\"flex:1;display:flex;align-items:center;gap:12px\">\n        <img src=\"{{icono_check}}\" alt=\"check\" style=\"width:20px;height:20px;object-fit:contain;flex-shrink:0\"\/>\n        <span style=\"font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,14px);color:#333;font-weight:400\">{{despues_2}}<\/span>\n      <\/div>\n    <\/div>\n\n    <!-- Fila 3 - con fondo -->\n    <div style=\"display:flex;gap:60px;background:#F7F8FB;border-radius:50px;padding:16px 48px\">\n      <div style=\"flex:1;display:flex;align-items:center;gap:12px\">\n        <img src=\"{{icono_x}}\" alt=\"x\" style=\"width:20px;height:20px;object-fit:contain;flex-shrink:0\"\/>\n        <span style=\"font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,14px);color:#333;font-weight:400\">{{antes_3}}<\/span>\n      <\/div>\n      <div style=\"flex:1;display:flex;align-items:center;gap:12px\">\n        <img src=\"{{icono_check}}\" alt=\"check\" style=\"width:20px;height:20px;object-fit:contain;flex-shrink:0\"\/>\n        <span style=\"font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,14px);color:#333;font-weight:400\">{{despues_3}}<\/span>\n      <\/div>\n    <\/div>\n\n    <!-- Fila 4 - sin fondo -->\n    <div style=\"display:flex;gap:60px;padding:16px 48px\">\n      <div style=\"flex:1;display:flex;align-items:center;gap:12px\">\n        <img src=\"{{icono_x}}\" alt=\"x\" style=\"width:20px;height:20px;object-fit:contain;flex-shrink:0\"\/>\n        <span style=\"font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,14px);color:#333;font-weight:400\">{{antes_4}}<\/span>\n      <\/div>\n      <div style=\"flex:1;display:flex;align-items:center;gap:12px\">\n        <img src=\"{{icono_check}}\" alt=\"check\" style=\"width:20px;height:20px;object-fit:contain;flex-shrink:0\"\/>\n        <span style=\"font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,14px);color:#333;font-weight:400\">{{despues_4}}<\/span>\n      <\/div>\n    <\/div>\n\n    <!-- Fila 5 - con fondo -->\n    <div style=\"display:flex;gap:60px;background:#F7F8FB;border-radius:50px;padding:16px 48px\">\n      <div style=\"flex:1;display:flex;align-items:center;gap:12px\">\n        <img src=\"{{icono_x}}\" alt=\"x\" style=\"width:20px;height:20px;object-fit:contain;flex-shrink:0\"\/>\n        <span style=\"font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,14px);color:#333;font-weight:400\">{{antes_5}}<\/span>\n      <\/div>\n      <div style=\"flex:1;display:flex;align-items:center;gap:12px\">\n        <img src=\"{{icono_check}}\" alt=\"check\" style=\"width:20px;height:20px;object-fit:contain;flex-shrink:0\"\/>\n        <span style=\"font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,14px);color:#333;font-weight:400\">{{despues_5}}<\/span>\n      <\/div>\n    <\/div>\n\n    <!-- Fila 6 - sin fondo -->\n    <div style=\"display:flex;gap:60px;padding:16px 48px\">\n      <div style=\"flex:1;display:flex;align-items:center;gap:12px\">\n        <img src=\"{{icono_x}}\" alt=\"x\" style=\"width:20px;height:20px;object-fit:contain;flex-shrink:0\"\/>\n        <span style=\"font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,14px);color:#333;font-weight:400\">{{antes_6}}<\/span>\n      <\/div>\n      <div style=\"flex:1;display:flex;align-items:center;gap:12px\">\n        <img src=\"{{icono_check}}\" alt=\"check\" style=\"width:20px;height:20px;object-fit:contain;flex-shrink:0\"\/>\n        <span style=\"font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,14px);color:#333;font-weight:400\">{{despues_6}}<\/span>\n      <\/div>\n    <\/div>\n\n    <!-- Fila 7 - con fondo -->\n    <div style=\"display:flex;gap:60px;background:#F7F8FB;border-radius:50px;padding:16px 48px\">\n      <div style=\"flex:1;display:flex;align-items:center;gap:12px\">\n        <img src=\"{{icono_x}}\" alt=\"x\" style=\"width:20px;height:20px;object-fit:contain;flex-shrink:0\"\/>\n        <span style=\"font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,14px);color:#333;font-weight:400\">{{antes_7}}<\/span>\n      <\/div>\n      <div style=\"flex:1;display:flex;align-items:center;gap:12px\">\n        <img src=\"{{icono_check}}\" alt=\"check\" style=\"width:20px;height:20px;object-fit:contain;flex-shrink:0\"\/>\n        <span style=\"font-family:'Montserrat',sans-serif;font-size:clamp(12px,1vw,14px);color:#333;font-weight:400\">{{despues_7}}<\/span>\n      <\/div>\n    <\/div>\n\n  <\/div>\n\n  <!-- Botón -->\n  <div style=\"text-align:center;margin-top:40px\">\n    <a href=\"{{link_boton}}\" style=\"display:inline-block;padding:16px 48px;background:#FF2947;color:#fff;font-family:'Montserrat',sans-serif;font-size:clamp(14px,1.2vw,18px);font-weight:700;text-decoration:none;border-radius:50px;cursor:pointer\">{{texto_boton}}<\/a>\n  <\/div>\n\n<\/div>",
+    "content_mobile": "",
+    "content_type": "html"
+}

@@ -1,0 +1,18 @@
+{
+    "name": "section_image",
+    "description": "",
+    "category": "general",
+    "icon": "🧩",
+    "version": "1.0.0",
+    "tags": [],
+    "schema": {
+        "imagen_seccion_": {
+            "type": "image",
+            "label": "Imagen_seccion_producto",
+            "default": ""
+        }
+    },
+    "content": "\n<div style=\"position:relative;width:100%;margin:0 auto;overflow:hidden;font-family:'Montserrat',sans-serif\">\n  <link href=\"https:\/\/fonts.googleapis.com\/css2?family=Montserrat:wght@400;500;700&display=swap\" rel=\"stylesheet\"\/>\n\n  <!-- Imagen de fondo completa -->\n  <img src=\"{{imagen_seccion_}}\" alt=\"¿Qué recibes en tu compra?\" style=\"width:100%;height:auto;display:block\"\/>\n\n<\/div>",
+    "content_mobile": "",
+    "content_type": "html"
+}

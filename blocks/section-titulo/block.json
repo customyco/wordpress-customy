@@ -1,0 +1,18 @@
+{
+    "name": "section-titulo",
+    "description": "",
+    "category": "pos",
+    "icon": "🧩",
+    "version": "1.0.0",
+    "tags": [],
+    "schema": {
+        "titulo2_seccion": {
+            "type": "text",
+            "label": "Titulo2_seccion",
+            "default": ""
+        }
+    },
+    "content": "<div style=\"width:100%;margin:0 auto;background:#fff;padding:40px 20px;box-sizing:border-box;text-align:center\">\n  <link href=\"https:\/\/fonts.googleapis.com\/css2?family=Montserrat:wght@400;500;700&display=swap\" rel=\"stylesheet\"\/>\n  <div style=\"font-family:'Montserrat',sans-serif;font-size:clamp(22px,3vw,40px);font-weight:400;color:#121E6C;line-height:1.2\">{{titulo2_seccion}}<\/div>\n<\/div>",
+    "content_mobile": "",
+    "content_type": "html"
+}

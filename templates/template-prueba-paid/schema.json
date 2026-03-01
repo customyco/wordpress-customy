@@ -1,0 +1,38 @@
+{
+    "template_name": "template-prueba-paid",
+    "description": "",
+    "version": "1.0.0",
+    "variables": {
+        "img_fondo_banner": {
+            "type": "image",
+            "label": "Img_fondo_banner",
+            "default": ""
+        },
+        "url_comprar": {
+            "type": "url",
+            "label": "Url_comprar",
+            "default": ""
+        }
+    },
+    "tpl_blocks": [
+        {
+            "id": "b_1772047186951",
+            "name": "prueba_paid",
+            "html": "[eds_component id=\"prueba-paid\"]",
+            "blkSchema": {
+                "img_fondo_banner": {
+                    "type": "text",
+                    "label": "Img_fondo_banner",
+                    "default": ""
+                },
+                "url_comprar": {
+                    "type": "text",
+                    "label": "Url_comprar",
+                    "default": ""
+                }
+            }
+        }
+    ],
+    "content": "[eds_component id=\"prueba-paid\"]",
+    "content_type": "html"
+}

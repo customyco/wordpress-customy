@@ -1,0 +1,18 @@
+{
+    "name": "testchris",
+    "description": "",
+    "category": "general",
+    "icon": "🧩",
+    "version": "1.0.0",
+    "tags": [],
+    "schema": {
+        "titulo_chris": {
+            "type": "text",
+            "label": "Titulo_chris",
+            "default": ""
+        }
+    },
+    "content": "<link href=\"https:\/\/fonts.googleapis.com\/css2?family=DM+Sans:wght@400;700&family=Montserrat:wght@400;700&display=swap\" rel=\"stylesheet\">\n\n\n<div style=\"position:relative;width:100%;margin:0 auto;overflow:hidden;font-family:'Montserrat',sans-serif;text-align:center;padding:40px 20px;background:#fff\">\n  \n  <h2 style=\"font-family: var(--eds-typography-tipografia1-font-family); font-weight: var(--eds-typography-tipografia1-font-weight); font-size: var(--eds-typography-tipografia1-font-size);color: var(--eds-color-testcolor);margin-bottom:4px\">\n    {{titulo_chris}}\n  <\/h2> \n<\/div>",
+    "content_mobile": "",
+    "content_type": "html"
+}

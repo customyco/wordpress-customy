@@ -1,78 +1,253 @@
 {
-    "name": "Pricing Table",
+    "name": "section-pricing",
     "description": "Tabla de precios con hasta 3 planes, features y CTA",
-    "category": "precios",
+    "category": "pos",
     "icon": "💎",
     "version": "1.0.0",
-    "tags": [
-        "pricing",
-        "planes",
-        "precios"
-    ],
+    "tags": [],
     "schema": {
-        "title": {
+        "img_fondo_planes": {
+            "type": "image",
+            "label": "Img_fondo_planes",
+            "default": ""
+        },
+        "tag_esencial": {
+            "type": "image",
+            "label": "Tag_esencial",
+            "default": ""
+        },
+        "costo_esencial": {
             "type": "text",
-            "label": "Título de la sección",
-            "default": "Planes simples y transparentes"
+            "label": "Costo_esencial",
+            "default": ""
         },
-        "subtitle": {
+        "ano": {
             "type": "text",
-            "label": "Subtítulo",
-            "default": "Sin costos ocultos. Cancela cuando quieras."
+            "label": "Ano",
+            "default": ""
         },
-        "accent_color": {
-            "type": "color",
-            "label": "Color de acento",
-            "default": "#6C63FF"
+        "texto_ideal": {
+            "type": "text",
+            "label": "Texto_ideal",
+            "default": ""
         },
-        "plans": {
-            "type": "repeater",
-            "label": "Planes",
-            "min": 1,
-            "max": 4,
-            "item_schema": {
-                "name": {
-                    "type": "text",
-                    "label": "Nombre del plan",
-                    "default": "Pro",
-                    "required": true
-                },
-                "price": {
-                    "type": "text",
-                    "label": "Precio",
-                    "default": "$49"
-                },
-                "period": {
-                    "type": "text",
-                    "label": "Periodo",
-                    "default": "/mes"
-                },
-                "description": {
-                    "type": "text",
-                    "label": "Descripción breve",
-                    "default": "Todo lo que necesitas para crecer"
-                },
-                "features": {
-                    "type": "textarea",
-                    "label": "Features (una por línea)",
-                    "default": "20 proyectos\nSoporte prioritario\nAPI acceso"
-                },
-                "cta_text": {
-                    "type": "text",
-                    "label": "Texto del botón",
-                    "default": "Comenzar"
-                },
-                "cta_url": {
-                    "type": "url",
-                    "label": "URL del botón",
-                    "default": "#"
-                },
-                "is_featured": {
-                    "type": "boolean",
-                    "label": "Destacar este plan",
-                    "default": false
-                }
-            }
+        "icon_sucursal": {
+            "type": "image",
+            "label": "Icon_sucursal",
+            "default": ""
+        },
+        "plan1_item1": {
+            "type": "text",
+            "label": "Plan1_item1",
+            "default": ""
+        },
+        "icon_usuario": {
+            "type": "image",
+            "label": "Icon_usuario",
+            "default": ""
+        },
+        "plan1_item2": {
+            "type": "text",
+            "label": "Plan1_item2",
+            "default": ""
+        },
+        "icon_ventas": {
+            "type": "image",
+            "label": "Icon_ventas",
+            "default": ""
+        },
+        "plan1_item3": {
+            "type": "text",
+            "label": "Plan1_item3",
+            "default": ""
+        },
+        "icon_ingresos": {
+            "type": "image",
+            "label": "Icon_ingresos",
+            "default": ""
+        },
+        "plan1_item4": {
+            "type": "text",
+            "label": "Plan1_item4",
+            "default": ""
+        },
+        "icon_app": {
+            "type": "image",
+            "label": "Icon_app",
+            "default": ""
+        },
+        "plan1_item5": {
+            "type": "text",
+            "label": "Plan1_item5",
+            "default": ""
+        },
+        "icon_impl": {
+            "type": "image",
+            "label": "Icon_impl",
+            "default": ""
+        },
+        "plan1_item6": {
+            "type": "text",
+            "label": "Plan1_item6",
+            "default": ""
+        },
+        "icon_factura": {
+            "type": "image",
+            "label": "Icon_factura",
+            "default": ""
+        },
+        "plan1_item7": {
+            "type": "text",
+            "label": "Plan1_item7",
+            "default": ""
+        },
+        "plan1_item8": {
+            "type": "text",
+            "label": "Plan1_item8",
+            "default": ""
+        },
+        "icon_items": {
+            "type": "image",
+            "label": "Icon_items",
+            "default": ""
+        },
+        "plan1_item9": {
+            "type": "text",
+            "label": "Plan1_item9",
+            "default": ""
+        },
+        "tag_avanzado": {
+            "type": "image",
+            "label": "Tag_avanzado",
+            "default": ""
+        },
+        "costo_avanzado": {
+            "type": "text",
+            "label": "Costo_avanzado",
+            "default": ""
+        },
+        "texto_avanzado": {
+            "type": "text",
+            "label": "Texto_avanzado",
+            "default": ""
+        },
+        "plan2_item1": {
+            "type": "text",
+            "label": "Plan2_item1",
+            "default": ""
+        },
+        "plan2_item2": {
+            "type": "text",
+            "label": "Plan2_item2",
+            "default": ""
+        },
+        "plan2_item3": {
+            "type": "text",
+            "label": "Plan2_item3",
+            "default": ""
+        },
+        "plan2_item4": {
+            "type": "text",
+            "label": "Plan2_item4",
+            "default": ""
+        },
+        "plan2_item5": {
+            "type": "text",
+            "label": "Plan2_item5",
+            "default": ""
+        },
+        "plan2_item6": {
+            "type": "text",
+            "label": "Plan2_item6",
+            "default": ""
+        },
+        "plan2_item7": {
+            "type": "text",
+            "label": "Plan2_item7",
+            "default": ""
+        },
+        "plan2_item8": {
+            "type": "text",
+            "label": "Plan2_item8",
+            "default": ""
+        },
+        "plan2_item9": {
+            "type": "text",
+            "label": "Plan2_item9",
+            "default": ""
+        },
+        "tag_ilimitado": {
+            "type": "image",
+            "label": "Tag_ilimitado",
+            "default": ""
+        },
+        "costo_ilimitado": {
+            "type": "text",
+            "label": "Costo_ilimitado",
+            "default": ""
+        },
+        "texto_idel": {
+            "type": "text",
+            "label": "Texto_ilimitado",
+            "default": ""
+        },
+        "plan3_item1": {
+            "type": "text",
+            "label": "Plan3_item1",
+            "default": ""
+        },
+        "plan3_item2": {
+            "type": "text",
+            "label": "Plan3_item2",
+            "default": ""
+        },
+        "plan3_item3": {
+            "type": "text",
+            "label": "Plan3_item3",
+            "default": ""
+        },
+        "plan3_item4": {
+            "type": "text",
+            "label": "Plan3_item4",
+            "default": ""
+        },
+        "plan3_item5": {
+            "type": "text",
+            "label": "Plan3_item5",
+            "default": ""
+        },
+        "plan3_item6": {
+            "type": "text",
+            "label": "Plan3_item6",
+            "default": ""
+        },
+        "plan_item7": {
+            "type": "text",
+            "label": "Plan3_item7",
+            "default": ""
+        },
+        "plan_item8": {
+            "type": "text",
+            "label": "Plan3_item8",
+            "default": ""
+        },
+        "plan3_item9": {
+            "type": "text",
+            "label": "Plan3_item9",
+            "default": ""
+        },
+        "texto_boton_question": {
+            "type": "text",
+            "label": "Texto_boton_question",
+            "default": ""
+        },
+        "texto_contactanos": {
+            "type": "text",
+            "label": "Texto_contactanos",
+            "default": ""
         }
-    }
+    },
+    "content": "<link href=\"https:\/\/fonts.googleapis.com\/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap\" rel=\"stylesheet\">\n\n<div style=\"font-family:'Montserrat', sans-serif; background-image:url('{{img_fondo_planes}}'); background-size:cover; background-position:center; padding:48px 24px;\">\n\n  <div style=\"display:flex; flex-direction:row; justify-content:center; align-items:stretch; gap:24px; max-width:1100px; margin:0 auto;\">\n\n    <!-- Card Esencial -->\n    <div style=\"background:#F7F8FB; border-radius:16px; padding:28px 24px; width:320px; box-shadow:0 4px 16px rgba(0,0,0,0.08);\">\n      <div style=\"margin-bottom:12px;\">\n        <img src=\"{{tag_esencial}}\" alt=\"Esencial\" style=\"height:32px;\">\n      <\/div>\n      <div style=\"font-size:2.2rem; font-weight:300; color:#1E1E1E; margin-bottom:4px;\">\n        {{costo_esencial}}<span style=\"font-size:1rem; font-weight:300;\">{{ano}}<\/span>\n      <\/div>\n      <div style=\"border-top:1px solid #eee; margin:24px 0 0 0;\"><\/div>\n      <div style=\"font-weight:500; font-size:0.95rem; color:#1E1E1E; margin:24px 0 16px 0;\">{{texto_ideal}}<\/div>\n      <div style=\"display:flex; flex-direction:column; gap:16px; font-size:14px; color:#1E1E1E; line-height:20px;\">\n        <div style=\"display:flex; align-items:center; gap:10px;\"><img src=\"{{icon_sucursal}}\" style=\"width:20px;\"> {{plan1_item1}}<\/div>\n        <div style=\"display:flex; align-items:center; gap:10px;\"><img src=\"{{icon_usuario}}\" style=\"width:20px;\"> {{plan1_item2}}<\/div>\n        <div style=\"display:flex; align-items:center; gap:10px;\"><img src=\"{{icon_ventas}}\" style=\"width:20px;\"> {{plan1_item3}}<\/div>\n        <div style=\"display:flex; align-items:center; gap:10px;\"><img src=\"{{icon_ingresos}}\" style=\"width:20px;\"> {{plan1_item4}}<\/div>\n        <div style=\"display:flex; align-items:center; gap:10px;\"><img src=\"{{icon_app}}\" style=\"width:20px;\"> {{plan1_item5}}<\/div>\n        <div style=\"display:flex; align-items:center; gap:10px;\"><img src=\"{{icon_impl}}\" style=\"width:20px;\"> {{plan1_item6}}<\/div>\n        <div style=\"display:flex; align-items:center; gap:10px;\"><img src=\"{{icon_factura}}\" style=\"width:20px;\"> {{plan1_item7}}<br>{{plan1_item8}}<\/div>\n        <div style=\"display:flex; align-items:center; gap:10px;\"><img src=\"{{icon_items}}\" style=\"width:20px;\"> {{plan1_item9}}<\/div>\n      <\/div>\n    <\/div>\n\n    <!-- Card Avanzado -->\n    <div style=\"background:#F7F8FB; border-radius:16px; padding:28px 24px; width:320px; box-shadow:0 4px 24px rgba(18,30,108,0.18); border:2px solid #e8003d;\">\n      <div style=\"margin-bottom:12px;\">\n        <img src=\"{{tag_avanzado}}\" alt=\"Avanzado\" style=\"height:32px;\">\n      <\/div>\n      <div style=\"font-size:2.2rem; font-weight:300; color:#1E1E1E; margin-bottom:4px;\">\n        {{costo_avanzado}}<span style=\"font-size:1rem; font-weight:300;\">{{ano}}<\/span>\n      <\/div>\n      <div style=\"border-top:1px solid #eee; margin:24px 0 0 0;\"><\/div>\n      <div style=\"font-weight:500; font-size:0.95rem; color:#1E1E1E; margin:24px 0 16px 0;\">{{texto_avanzado}}<\/div>\n      <div style=\"display:flex; flex-direction:column; gap:16px; font-size:14px; color:#1E1E1E; line-height:20px;\">\n        <div style=\"display:flex; align-items:center; gap:10px;\"><img src=\"{{icon_sucursal}}\" style=\"width:20px;\"> {{plan2_item1}}<\/div>\n        <div style=\"display:flex; align-items:center; gap:10px;\"><img src=\"{{icon_usuario}}\" style=\"width:20px;\"> {{plan2_item2}}<\/div>\n        <div style=\"display:flex; align-items:center; gap:10px;\"><img src=\"{{icon_ventas}}\" style=\"width:20px;\"> {{plan2_item3}}<\/div>\n        <div style=\"display:flex; align-items:center; gap:10px;\"><img src=\"{{icon_ingresos}}\" style=\"width:20px;\"> {{plan2_item4}}<\/div>\n        <div style=\"display:flex; align-items:center; gap:10px;\"><img src=\"{{icon_app}}\" style=\"width:20px;\"> {{plan2_item5}}<\/div>\n        <div style=\"display:flex; align-items:center; gap:10px;\"><img src=\"{{icon_impl}}\" style=\"width:20px;\"> {{plan2_item6}}<\/div>\n        <div style=\"display:flex; align-items:center; gap:10px;\"><img src=\"{{icon_factura}}\" style=\"width:20px;\"> {{plan2_item7}}<br>{{plan2_item8}}<\/div>\n        <div style=\"display:flex; align-items:center; gap:10px;\"><img src=\"{{icon_items}}\" style=\"width:20px;\"> {{plan2_item9}}<\/div>\n      <\/div>\n    <\/div>\n\n    <!-- Card Ilimitado -->\n    <div style=\"background:#F7F8FB; border-radius:16px; padding:28px 24px; width:320px; box-shadow:0 4px 16px rgba(0,0,0,0.08);\">\n      <div style=\"margin-bottom:12px;\">\n        <img src=\"{{tag_ilimitado}}\" alt=\"Ilimitado\" style=\"height:32px;\">\n      <\/div>\n      <div style=\"font-size:2.2rem; font-weight:300; color:#1E1E1E; margin-bottom:4px;\">\n        {{costo_ilimitado}}<span style=\"font-size:1rem; font-weight:300;\">{{ano}}<\/span>\n      <\/div>\n      <div style=\"border-top:1px solid #eee; margin:24px 0 0 0;\"><\/div>\n      <div style=\"font-weight:500; font-size:0.95rem; color:#1E1E1E; margin:24px 0 16px 0;\">{{texto_idel}}<\/div>\n      <div style=\"display:flex; flex-direction:column; gap:16px; font-size:14px; color:#1E1E1E; line-height:20px;\">\n        <div style=\"display:flex; align-items:center; gap:10px;\"><img src=\"{{icon_sucursal}}\" style=\"width:20px;\"> {{plan3_item1}}<\/div>\n        <div style=\"display:flex; align-items:center; gap:10px;\"><img src=\"{{icon_usuario}}\" style=\"width:20px;\"> {{plan3_item2}}<\/div>\n        <div style=\"display:flex; align-items:center; gap:10px;\"><img src=\"{{icon_ventas}}\" style=\"width:20px;\"> {{plan3_item3}}<\/div>\n        <div style=\"display:flex; align-items:center; gap:10px;\"><img src=\"{{icon_ingresos}}\" style=\"width:20px;\"> {{plan3_item4}}<\/div>\n        <div style=\"display:flex; align-items:center; gap:10px;\"><img src=\"{{icon_app}}\" style=\"width:20px;\"> {{plan3_item5}}<\/div>\n        <div style=\"display:flex; align-items:center; gap:10px;\"><img src=\"{{icon_impl}}\" style=\"width:20px;\"> {{plan3_item6}}<\/div>\n        <div style=\"display:flex; align-items:center; gap:10px;\"><img src=\"{{icon_factura}}\" style=\"width:20px;\"> {{plan_item7}}<br>{{plan_item8}}<\/div>\n        <div style=\"display:flex; align-items:center; gap:10px;\"><img src=\"{{icon_items}}\" style=\"width:20px;\"> {{plan3_item9}}<\/div>\n      <\/div>\n    <\/div>\n\n  <\/div>\n\n  <!-- Footer text -->\n  <div style=\"text-align:center; margin-top:36px; font-size:0.95rem; color:#fff;\">\n    <span style=\"font-weight:700;\">{{texto_boton_question}}<\/span> {{texto_contactanos}}\n  <\/div>\n\n<\/div>",
+    "content_mobile": "",
+    "content_type": "html"
 }

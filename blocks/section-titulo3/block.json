@@ -1,0 +1,23 @@
+{
+    "name": "section-titulo3",
+    "description": "",
+    "category": "pos",
+    "icon": "🧩",
+    "version": "1.0.0",
+    "tags": [],
+    "schema": {
+        "titulo_part1": {
+            "type": "text",
+            "label": "Titulo_part1",
+            "default": ""
+        },
+        "titulo_part2": {
+            "type": "text",
+            "label": "Titulo_part2",
+            "default": ""
+        }
+    },
+    "content": "<link href=\"https:\/\/fonts.googleapis.com\/css2?family=Montserrat:wght@700&display=swap\" rel=\"stylesheet\">\n<div style=\"font-family:'Montserrat', sans-serif; text-align:center; padding:40px 24px;\">\n  <div style=\"font-size:2rem; font-weight:700; color:#121E6C; line-height:1.4;\">\n   {{titulo_part1}}<br>{{titulo_part2}}\n  <\/div>\n<\/div>",
+    "content_mobile": "",
+    "content_type": "html"
+}

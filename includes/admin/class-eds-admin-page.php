@@ -19,20 +19,31 @@ class EDS_Admin_Page
     }
     $plugin_url = plugin_dir_url(dirname(dirname(__DIR__)) . '/elementor-design-system.php');
 
+    $css_path = dirname(dirname(__DIR__)) . '/assets/admin/css/eds-admin-v2.css';
+    $js_path = dirname(dirname(__DIR__)) . '/assets/admin/js/eds-admin-v2.js';
+
+    $css_version = file_exists($css_path) ? filemtime($css_path) : EDS_VERSION;
+    $js_version = file_exists($js_path) ? filemtime($js_path) : EDS_VERSION;
+
     wp_enqueue_media();
-    wp_enqueue_style('eds-admin', $plugin_url . 'assets/admin/css/eds-admin-v2.css', [], time());
-    wp_enqueue_script('eds-admin', $plugin_url . 'assets/admin/js/eds-admin-v2.js', [], time(), true);
+    wp_enqueue_style('eds-admin', $plugin_url . 'assets/admin/css/eds-admin-v2.css', [], $css_version);
+    wp_enqueue_script('eds-admin', $plugin_url . 'assets/admin/js/eds-admin-v2.js', [], $js_version, true);
 
     wp_localize_script('eds-admin', 'edsData', [
       'api' => esc_url_raw(rest_url('eds/v1')),
       'nonce' => wp_create_nonce('wp_rest'),
-      'adm' => admin_url()
+      'adm' => admin_url(),
+      'can_manage' => current_user_can('eds_manage_options') ? '1' : '0',
+      'can_templates' => current_user_can('eds_manage_templates') ? '1' : '0',
+      'can_pages' => current_user_can('eds_create_pages') ? '1' : '0'
     ]);
   }
 
   public function register_menu(): void
   {
-    add_menu_page('Design System', 'Design System', 'edit_pages', 'eds-design-system', [$this, 'render_page'], 'dashicons-layout', 58);
+    // Any of the 3 capabilities can see the menu page itself.
+    $menu_cap = current_user_can('eds_manage_options') ? 'eds_manage_options' : (current_user_can('eds_manage_templates') ? 'eds_manage_templates' : 'eds_create_pages');
+    add_menu_page('Design System', 'Design System', $menu_cap, 'eds-design-system', [$this, 'render_page'], 'dashicons-layout', 58);
   }
 
   public function render_page(): void
@@ -54,17 +65,32 @@ class EDS_Admin_Page
           </div>
         </div>
         <nav class="eds-nav">
-          <button class="nav-item active" data-v="dashboard" onclick="EDS.nav(this)"><span class="nav-ico">🏠</span>
-            Dashboard</button>
-          <button class="nav-item" data-v="blocks" onclick="EDS.nav(this)"><span class="nav-ico">🧩</span>
-            Componentes</button>
-          <button class="nav-item" data-v="templates" onclick="EDS.nav(this)"><span class="nav-ico">🎨</span>
-            Templates</button>
-          <button class="nav-item" data-v="pages" onclick="EDS.nav(this)"><span class="nav-ico">📄</span> Páginas</button>
-          <button class="nav-item" data-v="tokens" onclick="EDS.nav(this)"><span class="nav-ico">✨</span> Diseño</button>
-          <button class="nav-item" data-v="tracking" onclick="EDS.nav(this)"><span class="nav-ico">📊</span>
-            Tracking</button>
-          <button class="nav-item" data-v="api" onclick="EDS.nav(this)"><span class="nav-ico">🔗</span> API</button>
+          <?php if (current_user_can('eds_manage_options')): ?>
+            <button class="nav-item active" data-v="dashboard" onclick="EDS.nav(this)"><span class="nav-ico">🏠</span>
+              Dashboard</button>
+          <?php endif; ?>
+          <?php if (current_user_can('eds_manage_templates')): ?>
+            <button class="nav-item <?php echo !current_user_can('eds_manage_options') ? 'active' : ''; ?>" data-v="blocks"
+              onclick="EDS.nav(this)"><span class="nav-ico">🧩</span>
+              Componentes</button>
+            <button class="nav-item" data-v="templates" onclick="EDS.nav(this)"><span class="nav-ico">🎨</span>
+              Templates</button>
+          <?php endif; ?>
+          <?php if (current_user_can('eds_create_pages')): ?>
+            <button
+              class="nav-item <?php echo (!current_user_can('eds_manage_options') && !current_user_can('eds_manage_templates')) ? 'active' : ''; ?>"
+              data-v="pages" onclick="EDS.nav(this)"><span class="nav-ico">📄</span> Páginas</button>
+          <?php endif; ?>
+          <?php if (current_user_can('eds_manage_options')): ?>
+            <button class="nav-item" data-v="tokens" onclick="EDS.nav(this)"><span class="nav-ico">✨</span> Diseño</button>
+            <button class="nav-item" data-v="tracking" onclick="EDS.nav(this)"><span class="nav-ico">📊</span>
+              Tracking</button>
+            <button class="nav-item" data-v="sync" onclick="EDS.nav(this)"><span class="nav-ico">☁️</span> Sync
+              Remoto</button>
+            <button class="nav-item" data-v="api" onclick="EDS.nav(this)"><span class="nav-ico">🔗</span> API</button>
+            <button class="nav-item" data-v="rbac" onclick="EDS.nav(this)"><span class="nav-ico">🔐</span> Access
+              Control</button>
+          <?php endif; ?>
         </nav>
       </div>
 

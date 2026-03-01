@@ -11,10 +11,12 @@ class EDS_Templates_Controller extends EDS_REST_Controller
 {
 
     private EDS_Template_Registry $registry;
+    private EDS_Plugin $plugin;
 
     public function __construct(EDS_Template_Registry $registry)
     {
         $this->registry = $registry;
+        $this->plugin = EDS_Plugin::instance();
     }
 
     public function register_routes(): void
@@ -62,11 +64,50 @@ class EDS_Templates_Controller extends EDS_REST_Controller
             ]
         ]);
 
+        register_rest_route($this->namespace, '/templates/(?P<template_id>[a-zA-Z0-9_-]+)/export', [
+            [
+                'methods' => WP_REST_Server::READABLE,
+                'callback' => [$this, 'export_template'],
+                'permission_callback' => [$this, 'check_permission'],
+            ],
+        ]);
+
+        register_rest_route($this->namespace, '/templates/import', [
+            [
+                'methods' => WP_REST_Server::CREATABLE,
+                'callback' => [$this, 'import_template'],
+                'permission_callback' => [$this, 'check_admin_permission'],
+            ],
+        ]);
+
         register_rest_route($this->namespace, '/templates/(?P<template_id>[a-zA-Z0-9_-]+)/schema', [
             [
                 'methods' => WP_REST_Server::READABLE,
                 'callback' => [$this, 'get_schema'],
                 'permission_callback' => [$this, 'check_permission'],
+            ],
+        ]);
+
+        // Revision History
+        register_rest_route($this->namespace, '/templates/(?P<id>[a-zA-Z0-9_-]+)/revisions', [
+            [
+                'methods' => WP_REST_Server::READABLE,
+                'callback' => [$this, 'get_revisions'],
+                'permission_callback' => [$this, 'check_admin_permission'],
+            ],
+        ]);
+
+        register_rest_route($this->namespace, '/templates/(?P<id>[a-zA-Z0-9_-]+)/revisions/(?P<rev>[a-zA-Z0-9_-]+)', [
+            'methods' => WP_REST_Server::READABLE,
+            'callback' => [$this, 'get_revision'],
+            'permission_callback' => [$this, 'check_permission']
+        ]);
+
+        register_rest_route($this->namespace, '/templates/(?P<id>[a-zA-Z0-9_-]+)/revisions/(?P<rev>[a-z0-9\-_]+)/restore', [
+            [
+                'methods' => WP_REST_Server::CREATABLE,
+                'callback' => [$this, 'restore_revision'],
+                'permission_callback' => [$this, 'check_admin_permission'],
             ],
         ]);
     }
@@ -140,6 +181,52 @@ class EDS_Templates_Controller extends EDS_REST_Controller
         ], 200);
     }
 
+    /** GET /eds/v1/templates/{id}/export */
+    public function export_template(WP_REST_Request $request): WP_REST_Response|WP_Error
+    {
+        $template_id = sanitize_key($request->get_param('template_id'));
+        $template = $this->registry->get_template($template_id);
+
+        if (!$template) {
+            return $this->error('eds_template_not_found', __('Template not found.', 'elementor-design-system'), 404);
+        }
+
+        $content = $template['content'] ?? '';
+        $content_type = $template['content_type'] ?? 'json';
+
+        if (!$content) {
+            if (file_exists($template['html_path'])) {
+                $content = file_get_contents($template['html_path']);
+                $content_type = 'html';
+            } elseif (file_exists($template['template_path'])) {
+                $content = file_get_contents($template['template_path']);
+                $content_type = 'json';
+            }
+        }
+
+        if (empty($this->plugin)) {
+            $this->plugin = EDS_Plugin::instance();
+        }
+
+        $export_data = [
+            'export_type' => 'eds_template',
+            'version' => '1.0.0',
+            'data' => [
+                'id' => $template_id,
+                'name' => $template['name'],
+                'description' => $template['description'] ?? '',
+                'schema' => $template['schema'] ?? [],
+                'content' => $content,
+                'content_mobile' => $template['content_mobile'] ?? '',
+                'content_type' => $content_type,
+                'tpl_blocks' => $template['tpl_blocks'] ?? [],
+            ],
+            '_revisions' => $this->plugin->revisions->get_raw_revisions('templates', $template_id)
+        ];
+
+        return new WP_REST_Response($export_data, 200);
+    }
+
     /** POST and PUT /eds/v1/templates */
     public function save_template(WP_REST_Request $request): WP_REST_Response|WP_Error
     {
@@ -148,20 +235,42 @@ class EDS_Templates_Controller extends EDS_REST_Controller
             return $this->error('eds_invalid_id', __('Template ID is required and must be a valid slug.', 'elementor-design-system'), 400);
         }
 
-        $templates_dir = rtrim(EDS_TEMPLATES_PATH, '/') . '/' . $id . '/';
-
-        if (!wp_mkdir_p($templates_dir)) {
-            return $this->error('eds_create_dir_fail', __('Could not create template directory.', 'elementor-design-system'), 500);
+        // Validacion adicional contra path traversal
+        if (preg_match('/\.\./', $id) || preg_match('/[\x00-\x1f]/', $id)) {
+            return $this->error('eds_invalid_id', __('Invalid ID format: path traversal detected.', 'elementor-design-system'), 400);
         }
 
+        // Validar longitud maxima
+        if (strlen($id) > 100) {
+            return $this->error('eds_invalid_id', __('Template ID too long. Maximum 100 characters.', 'elementor-design-system'), 400);
+        }
+
+        $templates_dir = rtrim(EDS_TEMPLATES_PATH, '/') . '/' . $id . '/';
+
+        // Verificar que el path esta dentro del directorio esperado
+        $real_base = realpath(EDS_TEMPLATES_PATH);
+        if ($real_base !== false) {
+            wp_mkdir_p($templates_dir);
+            $real_target = realpath($templates_dir);
+            if ($real_target === false || strpos($real_target, $real_base) !== 0) {
+                return $this->error('eds_path_traversal', __('Directory traversal detected.', 'elementor-design-system'), 400);
+            }
+        } else {
+            // Si realpath falla, crear directorio de todas formas
+            if (!wp_mkdir_p($templates_dir)) {
+                return $this->error('eds_create_dir_fail', __('Could not create template directory.', 'elementor-design-system'), 500);
+            }
+        }
+
+        $content_type = $request->get_param('content_type') ?? 'json';
         $meta = [
             'template_name' => sanitize_text_field($request->get_param('name')),
             'description' => sanitize_textarea_field($request->get_param('description') ?? ''),
             'version' => '1.0.0',
             'variables' => $request->get_param('schema') ?? [],
-            'tpl_blocks' => $request->get_param('tpl_blocks') ?? [],
-            'content' => $request->get_param('content') ?? '',
-            'content_type' => $request->get_param('content_type') ?? 'json',
+            'tpl_blocks' => $this->sanitize_tpl_blocks($request->get_param('tpl_blocks') ?? []),
+            'content' => $this->sanitize_content($request->get_param('content') ?? '', $content_type),
+            'content_type' => $content_type,
         ];
 
         // Clean up old files if they exist because now everything is in schema.json
@@ -170,13 +279,20 @@ class EDS_Templates_Controller extends EDS_REST_Controller
         if (file_exists($templates_dir . 'template.json'))
             unlink($templates_dir . 'template.json');
 
-        $written = file_put_contents($templates_dir . 'schema.json', wp_json_encode($meta, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        $schema_path = $templates_dir . 'schema.json';
+        $written = file_put_contents($schema_path, wp_json_encode($meta, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
         if ($written === false) {
             return $this->error('eds_write_fail', __('Could not write schema.json.', 'elementor-design-system'), 500);
         }
 
+        // Establecer permisos correctos (644 - lectura/escritura para owner, lectura para demas)
+        @chmod($schema_path, 0644);
+
         // ── Auto-propagate to all pages using this template ─────────────────
         $propagation = $this->propagate_template_update($id);
+
+        // ── Cloud Sync Multisite ─────────────────────────────────────────────
+        $this->push_to_remotes($id);
 
         return new WP_REST_Response([
             'id' => $id,
@@ -281,7 +397,7 @@ class EDS_Templates_Controller extends EDS_REST_Controller
         }
 
         $debug[] = "Done. Updated {$updated} page(s).";
-        error_log('EDS TEMPLATE PROPAGATE: ' . implode(' | ', $debug));
+        // Removed error_log for security audit item #10
         return ['count' => $updated, 'debug' => $debug];
     }
 
@@ -321,5 +437,181 @@ class EDS_Templates_Controller extends EDS_REST_Controller
             'name' => $template['name'],
             'variables' => $schema,
         ], 200);
+    }
+
+    private function sanitize_content(string $content, string $content_type): string
+    {
+        if ($content_type === 'json') {
+            $decoded = json_decode($content, true);
+            if (json_last_error() === JSON_ERROR_NONE) {
+                return wp_json_encode($decoded, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+            }
+            if (!empty($content)) {
+                return '[]';
+            }
+            return '{}';
+        }
+
+        // Always sanitize HTML templates
+        return wp_kses_post($content);
+    }
+
+    private function sanitize_tpl_blocks(array $blocks): array
+    {
+        $sanitized = [];
+        foreach ($blocks as $block) {
+            if (is_array($block)) {
+                $safe_block = [];
+                if (isset($block['id'])) {
+                    $safe_block['id'] = sanitize_text_field($block['id']);
+                }
+                if (isset($block['name'])) {
+                    $safe_block['name'] = sanitize_text_field($block['name']);
+                }
+                if (isset($block['html'])) {
+                    $safe_block['html'] = wp_kses_post($block['html']);
+                }
+                if (isset($block['blkSchema'])) {
+                    $safe_block['blkSchema'] = $block['blkSchema']; // Assume sub-schemas are validated when components are saved
+                }
+                $sanitized[] = $safe_block;
+            }
+        }
+        return $sanitized;
+    }
+
+    /** GET /eds/v1/templates/{id}/revisions */
+    public function get_revisions(WP_REST_Request $request): WP_REST_Response|WP_Error
+    {
+        $id = sanitize_key($request->get_param('id'));
+        $revisions = $this->plugin->revisions->get_revisions('templates', $id);
+        return new WP_REST_Response(['revisions' => $revisions], 200);
+    }
+
+    /** GET /eds/v1/templates/{id}/revisions/{rev} */
+    public function get_revision(WP_REST_Request $request): WP_REST_Response|WP_Error
+    {
+        $id = sanitize_key($request->get_param('id'));
+        $rev = sanitize_text_field($request->get_param('rev'));
+
+        $data = $this->plugin->revisions->get_revision('templates', $id, $rev);
+        if (is_wp_error($data)) {
+            return $this->error($data->get_error_code(), $data->get_error_message(), 404);
+        }
+
+        return new WP_REST_Response($data, 200);
+    }
+
+    /** POST /eds/v1/templates/{id}/revisions/{rev}/restore */
+    public function restore_revision(WP_REST_Request $request): WP_REST_Response|WP_Error
+    {
+        $id = sanitize_key($request->get_param('id'));
+        $rev_id = sanitize_text_field($request->get_param('rev'));
+
+        $data = $this->plugin->revisions->get_revision('templates', $id, $rev_id);
+        if (is_wp_error($data)) {
+            return $data; // Return the exact error
+        }
+
+        // Force the ID to match just for absolute safety
+        $data['id'] = $id;
+
+        // Using our safe import structure to loop it through security
+        $payload = [
+            'export_type' => 'eds_template',
+            'data' => $data
+        ];
+
+        $mock_request = new WP_REST_Request('POST', '/eds/v1/templates/import');
+        $mock_request->set_header('Content-Type', 'application/json');
+        $mock_request->set_body(json_encode($payload));
+
+        return $this->import_template($mock_request);
+    }
+
+    /**
+     * Pushes a template update asynchronously to all configured remote environments.
+     */
+    private function push_to_remotes(string $id): void
+    {
+        $settings = get_option('eds_sync_settings', ['environments' => []]);
+        if (is_string($settings)) {
+            $settings = json_decode($settings, true) ?? ['environments' => []];
+        }
+        $envs = $settings['environments'] ?? [];
+        if (empty($envs)) {
+            return;
+        }
+
+        $template = $this->plugin->templates->get_template($id);
+        if (!$template)
+            return;
+
+        $payload = [
+            'export_type' => 'eds_template',
+            'data' => $template
+        ];
+        $body = wp_json_encode($payload);
+
+        foreach ($envs as $env) {
+            $url = rtrim($env['url'], '/') . '/templates/import';
+            $token = $env['token'];
+
+            wp_remote_post($url, [
+                'headers' => [
+                    'Content-Type' => 'application/json',
+                    'X-EDS-API-Key' => $token
+                ],
+                'body' => $body,
+                'timeout' => 5,
+                'blocking' => false // Async fire and forget
+            ]);
+        }
+    }
+
+    /** POST /eds/v1/templates/import */
+    public function import_template(WP_REST_Request $request): WP_REST_Response|WP_Error
+    {
+        $params = $request->get_json_params();
+
+        if (empty($params) || !is_array($params)) {
+            return $this->error('eds_import_invalid_json', __('Invalid JSON payload.', 'elementor-design-system'), 400);
+        }
+
+        if (empty($params['export_type']) || $params['export_type'] !== 'eds_template') {
+            return $this->error('eds_import_invalid_type', __('Invalid export type.', 'elementor-design-system'), 400);
+        }
+
+        $data = $params['data'] ?? [];
+        if (empty($data['id'])) {
+            return $this->error('eds_import_missing_id', __('Template ID is missing from import data.', 'elementor-design-system'), 400);
+        }
+
+        $id = sanitize_key($data['id']);
+        $name = sanitize_text_field($data['name'] ?? $id);
+        $description = sanitize_textarea_field($data['description'] ?? '');
+        $schema = $data['schema']['variables'] ?? [];
+        $content = $data['content'] ?? '';
+        $content_type = $data['content_type'] ?? 'json';
+        $tpl_blocks = $data['schema']['tpl_blocks'] ?? [];
+
+        // Create a mock request for save_template
+        $mock_request = new WP_REST_Request('POST', '/eds/v1/templates');
+        $mock_request->set_param('id', $id);
+        $mock_request->set_param('name', $name);
+        $mock_request->set_param('description', $description);
+        $mock_request->set_param('schema', $schema);
+        $mock_request->set_param('content', $content);
+        $mock_request->set_param('content_type', $content_type);
+        $mock_request->set_param('tpl_blocks', $tpl_blocks);
+
+        $response = $this->save_template($mock_request);
+
+        // If import succeeded, transplant the historical timeline
+        if (!is_wp_error($response) && !empty($params['_revisions']) && is_array($params['_revisions'])) {
+            $this->plugin->revisions->restore_raw_revisions('templates', $id, $params['_revisions']);
+        }
+
+        return $response;
     }
 }

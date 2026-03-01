@@ -1,0 +1,1501 @@
+{
+    "template_name": "Template-POS",
+    "description": "",
+    "version": "1.0.0",
+    "variables": {
+        "imagen_fondo_hero": {
+            "type": "image",
+            "label": "Imagen_fondo_hero",
+            "default": ""
+        },
+        "titulo_hero": {
+            "type": "text",
+            "label": "Titulo_hero",
+            "default": ""
+        },
+        "subtitulo_hero": {
+            "type": "text",
+            "label": "Subtitulo_hero",
+            "default": ""
+        },
+        "link_boton_1": {
+            "type": "url",
+            "label": "Link_boton_1",
+            "default": ""
+        },
+        "texto_boton_1": {
+            "type": "text",
+            "label": "Texto_boton_1",
+            "default": ""
+        },
+        "link_boton_2": {
+            "type": "url",
+            "label": "Link_boton_2",
+            "default": ""
+        },
+        "texto_boton_2": {
+            "type": "text",
+            "label": "Texto_boton_2",
+            "default": ""
+        },
+        "titulo2_seccion": {
+            "type": "text",
+            "label": "Titulo2_seccion",
+            "default": ""
+        },
+        "imagen_card_1": {
+            "type": "image",
+            "label": "Imagen_card_1",
+            "default": ""
+        },
+        "titulo_card_1": {
+            "type": "text",
+            "label": "Titulo_card_1",
+            "default": ""
+        },
+        "descripcion_card_1": {
+            "type": "text",
+            "label": "Descripcion_card_1",
+            "default": ""
+        },
+        "imagen_card_2": {
+            "type": "image",
+            "label": "Imagen_card_2",
+            "default": ""
+        },
+        "titulo_card_2": {
+            "type": "text",
+            "label": "Titulo_card_2",
+            "default": ""
+        },
+        "descripcion_card_2": {
+            "type": "text",
+            "label": "Descripcion_card_2",
+            "default": ""
+        },
+        "imagen_card_3": {
+            "type": "image",
+            "label": "Imagen_card_3",
+            "default": ""
+        },
+        "titulo_card_3": {
+            "type": "text",
+            "label": "Titulo_card_3",
+            "default": ""
+        },
+        "descripcion_card_3": {
+            "type": "text",
+            "label": "Descripcion_card_3",
+            "default": ""
+        },
+        "imagen_antes": {
+            "type": "image",
+            "label": "Imagen_antes",
+            "default": ""
+        },
+        "imagen_despues": {
+            "type": "image",
+            "label": "Imagen_despues",
+            "default": ""
+        },
+        "titulo_antes": {
+            "type": "text",
+            "label": "Titulo_antes",
+            "default": ""
+        },
+        "titulo_despues": {
+            "type": "text",
+            "label": "Titulo_despues",
+            "default": ""
+        },
+        "icono_x": {
+            "type": "image",
+            "label": "Icono_x",
+            "default": ""
+        },
+        "antes_1": {
+            "type": "text",
+            "label": "Antes_1",
+            "default": ""
+        },
+        "icono_check": {
+            "type": "image",
+            "label": "Icono_check",
+            "default": ""
+        },
+        "despues_1": {
+            "type": "text",
+            "label": "Despues_1",
+            "default": ""
+        },
+        "antes_2": {
+            "type": "text",
+            "label": "Antes_2",
+            "default": ""
+        },
+        "despues_2": {
+            "type": "text",
+            "label": "Despues_2",
+            "default": ""
+        },
+        "antes_3": {
+            "type": "text",
+            "label": "Antes_3",
+            "default": ""
+        },
+        "despues_3": {
+            "type": "text",
+            "label": "Despues_3",
+            "default": ""
+        },
+        "antes_4": {
+            "type": "text",
+            "label": "Antes_4",
+            "default": ""
+        },
+        "despues_4": {
+            "type": "text",
+            "label": "Despues_4",
+            "default": ""
+        },
+        "antes_5": {
+            "type": "text",
+            "label": "Antes_5",
+            "default": ""
+        },
+        "despues_5": {
+            "type": "text",
+            "label": "Despues_5",
+            "default": ""
+        },
+        "antes_6": {
+            "type": "text",
+            "label": "Antes_6",
+            "default": ""
+        },
+        "despues_6": {
+            "type": "text",
+            "label": "Despues_6",
+            "default": ""
+        },
+        "antes_7": {
+            "type": "text",
+            "label": "Antes_7",
+            "default": ""
+        },
+        "despues_7": {
+            "type": "text",
+            "label": "Despues_7",
+            "default": ""
+        },
+        "link_boton": {
+            "type": "url",
+            "label": "Link_boton",
+            "default": ""
+        },
+        "texto_boton": {
+            "type": "text",
+            "label": "Texto_boton",
+            "default": ""
+        },
+        "titulo_part1": {
+            "type": "text",
+            "label": "Titulo_part1",
+            "default": ""
+        },
+        "titulo_part2": {
+            "type": "text",
+            "label": "Titulo_part2",
+            "default": ""
+        },
+        "img_fondo_planes": {
+            "type": "image",
+            "label": "Img_fondo_planes",
+            "default": ""
+        },
+        "tag_esencial": {
+            "type": "image",
+            "label": "Tag_esencial",
+            "default": ""
+        },
+        "costo_esencial": {
+            "type": "text",
+            "label": "Costo_esencial",
+            "default": ""
+        },
+        "ano": {
+            "type": "text",
+            "label": "Ano",
+            "default": ""
+        },
+        "texto_ideal": {
+            "type": "text",
+            "label": "Texto_ideal",
+            "default": ""
+        },
+        "icon_sucursal": {
+            "type": "image",
+            "label": "Icon_sucursal",
+            "default": ""
+        },
+        "plan1_item1": {
+            "type": "text",
+            "label": "Plan1_item1",
+            "default": ""
+        },
+        "icon_usuario": {
+            "type": "image",
+            "label": "Icon_usuario",
+            "default": ""
+        },
+        "plan1_item2": {
+            "type": "text",
+            "label": "Plan1_item2",
+            "default": ""
+        },
+        "icon_ventas": {
+            "type": "image",
+            "label": "Icon_ventas",
+            "default": ""
+        },
+        "plan1_item3": {
+            "type": "text",
+            "label": "Plan1_item3",
+            "default": ""
+        },
+        "icon_ingresos": {
+            "type": "image",
+            "label": "Icon_ingresos",
+            "default": ""
+        },
+        "plan1_item4": {
+            "type": "text",
+            "label": "Plan1_item4",
+            "default": ""
+        },
+        "icon_app": {
+            "type": "image",
+            "label": "Icon_app",
+            "default": ""
+        },
+        "plan1_item5": {
+            "type": "text",
+            "label": "Plan1_item5",
+            "default": ""
+        },
+        "icon_impl": {
+            "type": "image",
+            "label": "Icon_impl",
+            "default": ""
+        },
+        "plan1_item6": {
+            "type": "text",
+            "label": "Plan1_item6",
+            "default": ""
+        },
+        "icon_factura": {
+            "type": "image",
+            "label": "Icon_factura",
+            "default": ""
+        },
+        "plan1_item7": {
+            "type": "text",
+            "label": "Plan1_item7",
+            "default": ""
+        },
+        "plan1_item8": {
+            "type": "text",
+            "label": "Plan1_item8",
+            "default": ""
+        },
+        "icon_items": {
+            "type": "image",
+            "label": "Icon_items",
+            "default": ""
+        },
+        "plan1_item9": {
+            "type": "text",
+            "label": "Plan1_item9",
+            "default": ""
+        },
+        "tag_avanzado": {
+            "type": "image",
+            "label": "Tag_avanzado",
+            "default": ""
+        },
+        "costo_avanzado": {
+            "type": "text",
+            "label": "Costo_avanzado",
+            "default": ""
+        },
+        "texto_avanzado": {
+            "type": "text",
+            "label": "Texto_avanzado",
+            "default": ""
+        },
+        "plan2_item1": {
+            "type": "text",
+            "label": "Plan2_item1",
+            "default": ""
+        },
+        "plan2_item2": {
+            "type": "text",
+            "label": "Plan2_item2",
+            "default": ""
+        },
+        "plan2_item3": {
+            "type": "text",
+            "label": "Plan2_item3",
+            "default": ""
+        },
+        "plan2_item4": {
+            "type": "text",
+            "label": "Plan2_item4",
+            "default": ""
+        },
+        "plan2_item5": {
+            "type": "text",
+            "label": "Plan2_item5",
+            "default": ""
+        },
+        "plan2_item6": {
+            "type": "text",
+            "label": "Plan2_item6",
+            "default": ""
+        },
+        "plan2_item7": {
+            "type": "text",
+            "label": "Plan2_item7",
+            "default": ""
+        },
+        "plan2_item8": {
+            "type": "text",
+            "label": "Plan2_item8",
+            "default": ""
+        },
+        "plan2_item9": {
+            "type": "text",
+            "label": "Plan2_item9",
+            "default": ""
+        },
+        "tag_ilimitado": {
+            "type": "image",
+            "label": "Tag_ilimitado",
+            "default": ""
+        },
+        "costo_ilimitado": {
+            "type": "text",
+            "label": "Costo_ilimitado",
+            "default": ""
+        },
+        "texto_idel": {
+            "type": "text",
+            "label": "Texto_ilimitado",
+            "default": ""
+        },
+        "plan3_item1": {
+            "type": "text",
+            "label": "Plan3_item1",
+            "default": ""
+        },
+        "plan3_item2": {
+            "type": "text",
+            "label": "Plan3_item2",
+            "default": ""
+        },
+        "plan3_item3": {
+            "type": "text",
+            "label": "Plan3_item3",
+            "default": ""
+        },
+        "plan3_item4": {
+            "type": "text",
+            "label": "Plan3_item4",
+            "default": ""
+        },
+        "plan3_item5": {
+            "type": "text",
+            "label": "Plan3_item5",
+            "default": ""
+        },
+        "plan3_item6": {
+            "type": "text",
+            "label": "Plan3_item6",
+            "default": ""
+        },
+        "plan_item7": {
+            "type": "text",
+            "label": "Plan3_item7",
+            "default": ""
+        },
+        "plan_item8": {
+            "type": "text",
+            "label": "Plan3_item8",
+            "default": ""
+        },
+        "plan3_item9": {
+            "type": "text",
+            "label": "Plan3_item9",
+            "default": ""
+        },
+        "texto_boton_question": {
+            "type": "text",
+            "label": "Texto_boton_question",
+            "default": ""
+        },
+        "texto_contactanos": {
+            "type": "text",
+            "label": "Texto_contactanos",
+            "default": ""
+        },
+        "img_fondo_fqa": {
+            "type": "image",
+            "label": "Img_fondo_fqa",
+            "default": ""
+        },
+        "titulo_fqa": {
+            "type": "text",
+            "label": "Titulo_fqa",
+            "default": ""
+        },
+        "pregunta_1": {
+            "type": "text",
+            "label": "Pregunta_1",
+            "default": ""
+        },
+        "respuesta_1": {
+            "type": "text",
+            "label": "Respuesta_1",
+            "default": ""
+        },
+        "pregunta_2": {
+            "type": "text",
+            "label": "Pregunta_2",
+            "default": ""
+        },
+        "respuesta_2": {
+            "type": "text",
+            "label": "Respuesta_2",
+            "default": ""
+        },
+        "pregunta_3": {
+            "type": "text",
+            "label": "Pregunta_3",
+            "default": ""
+        },
+        "respuesta_3": {
+            "type": "text",
+            "label": "Respuesta_3",
+            "default": ""
+        },
+        "pregunta_4": {
+            "type": "text",
+            "label": "Pregunta_4",
+            "default": ""
+        },
+        "respuesta_4": {
+            "type": "text",
+            "label": "Respuesta_4",
+            "default": ""
+        },
+        "image_fondo_last": {
+            "type": "image",
+            "label": "Image_fondo_last",
+            "default": ""
+        },
+        "titulo_cta1_cierre": {
+            "type": "text",
+            "label": "Titulo_cta1_cierre",
+            "default": ""
+        },
+        "titulo_cta2_cierre": {
+            "type": "text",
+            "label": "Titulo_cta2_cierre",
+            "default": ""
+        },
+        "subtitulo_cta": {
+            "type": "text",
+            "label": "Subtitulo_cta",
+            "default": ""
+        },
+        "texto_boton_cierre": {
+            "type": "text",
+            "label": "Texto_boton_cierre",
+            "default": ""
+        },
+        "imagen_fondo_footer": {
+            "type": "image",
+            "label": "Imagen_fondo_footer",
+            "default": ""
+        },
+        "link_link_pago": {
+            "type": "url",
+            "label": "Link_link_pago",
+            "default": ""
+        },
+        "link_boton_depagos": {
+            "type": "url",
+            "label": "Link_boton_depagos",
+            "default": ""
+        },
+        "link_qr_bold": {
+            "type": "url",
+            "label": "Link_qr_bold",
+            "default": ""
+        },
+        "link_cuenta_bold": {
+            "type": "url",
+            "label": "Link_cuenta_bold",
+            "default": ""
+        },
+        "link_tarjeta_debito": {
+            "type": "url",
+            "label": "Link_tarjeta_debito",
+            "default": ""
+        },
+        "link_tarjeta_credito": {
+            "type": "url",
+            "label": "Link_tarjeta_credito",
+            "default": ""
+        },
+        "link_pos": {
+            "type": "url",
+            "label": "Link_pos",
+            "default": ""
+        },
+        "link_tarifas": {
+            "type": "url",
+            "label": "Link_tarifas",
+            "default": ""
+        },
+        "link_academia": {
+            "type": "url",
+            "label": "Link_academia",
+            "default": ""
+        },
+        "link_impulso": {
+            "type": "url",
+            "label": "Link_impulso",
+            "default": ""
+        },
+        "link_centro_ayuda": {
+            "type": "url",
+            "label": "Link_centro_ayuda",
+            "default": ""
+        },
+        "link_legal_privacidad": {
+            "type": "url",
+            "label": "Link_legal_privacidad",
+            "default": ""
+        },
+        "link_mapa_sitio": {
+            "type": "url",
+            "label": "Link_mapa_sitio",
+            "default": ""
+        },
+        "link_nosotros": {
+            "type": "url",
+            "label": "Link_nosotros",
+            "default": ""
+        },
+        "link_trabaja": {
+            "type": "url",
+            "label": "Link_trabaja",
+            "default": ""
+        },
+        "link_telefono": {
+            "type": "url",
+            "label": "Link_telefono",
+            "default": ""
+        },
+        "link_whatsapp": {
+            "type": "url",
+            "label": "Link_whatsapp",
+            "default": ""
+        },
+        "link_email": {
+            "type": "url",
+            "label": "Link_email",
+            "default": ""
+        },
+        "link_puntos_venta": {
+            "type": "url",
+            "label": "Link_puntos_venta",
+            "default": ""
+        },
+        "logo_bold": {
+            "type": "image",
+            "label": "Logo_bold",
+            "default": ""
+        },
+        "link_instagram": {
+            "type": "url",
+            "label": "Link_instagram",
+            "default": ""
+        },
+        "icono_instagram": {
+            "type": "image",
+            "label": "Icono_instagram",
+            "default": ""
+        },
+        "link_facebook": {
+            "type": "url",
+            "label": "Link_facebook",
+            "default": ""
+        },
+        "icono_facebook": {
+            "type": "image",
+            "label": "Icono_facebook",
+            "default": ""
+        },
+        "link_youtube": {
+            "type": "url",
+            "label": "Link_youtube",
+            "default": ""
+        },
+        "icono_youtube": {
+            "type": "image",
+            "label": "Icono_youtube",
+            "default": ""
+        },
+        "link_linkedin": {
+            "type": "url",
+            "label": "Link_linkedin",
+            "default": ""
+        },
+        "icono_linkedin": {
+            "type": "image",
+            "label": "Icono_linkedin",
+            "default": ""
+        },
+        "imagen_superfinanciera": {
+            "type": "image",
+            "label": "Imagen_superfinanciera",
+            "default": ""
+        },
+        "imagen_superintendencia": {
+            "type": "image",
+            "label": "Imagen_superintendencia",
+            "default": ""
+        },
+        "link_appstore": {
+            "type": "url",
+            "label": "Link_appstore",
+            "default": ""
+        },
+        "imagen_appstore": {
+            "type": "image",
+            "label": "Imagen_appstore",
+            "default": ""
+        },
+        "link_googleplay": {
+            "type": "url",
+            "label": "Link_googleplay",
+            "default": ""
+        },
+        "imagen_googleplay": {
+            "type": "image",
+            "label": "Imagen_googleplay",
+            "default": ""
+        },
+        "link_appgallery": {
+            "type": "url",
+            "label": "Link_appgallery",
+            "default": ""
+        },
+        "imagen_appgallery": {
+            "type": "image",
+            "label": "Imagen_appgallery",
+            "default": ""
+        }
+    },
+    "tpl_blocks": [
+        {
+            "id": "b_1772029601944",
+            "name": "section-hero",
+            "html": "[eds_component id=\"section-hero\"]",
+            "blkSchema": {
+                "imagen_fondo_hero": {
+                    "type": "image",
+                    "label": "Imagen_fondo_hero",
+                    "default": ""
+                },
+                "titulo_hero": {
+                    "type": "text",
+                    "label": "Titulo_hero",
+                    "default": ""
+                },
+                "subtitulo_hero": {
+                    "type": "text",
+                    "label": "Subtitulo_hero",
+                    "default": ""
+                },
+                "link_boton_1": {
+                    "type": "text",
+                    "label": "Link_boton_1",
+                    "default": ""
+                },
+                "texto_boton_1": {
+                    "type": "text",
+                    "label": "Texto_boton_1",
+                    "default": ""
+                },
+                "link_boton_2": {
+                    "type": "text",
+                    "label": "Link_boton_2",
+                    "default": ""
+                },
+                "texto_boton_2": {
+                    "type": "text",
+                    "label": "Texto_boton_2",
+                    "default": ""
+                }
+            }
+        },
+        {
+            "id": "b_1772029900227",
+            "name": "section-titulo",
+            "html": "[eds_component id=\"section-titulo\"]",
+            "blkSchema": {
+                "titulo2_seccion": {
+                    "type": "text",
+                    "label": "Titulo2_seccion",
+                    "default": ""
+                }
+            }
+        },
+        {
+            "id": "b_1772030721824",
+            "name": "section-cards-beneficios",
+            "html": "[eds_component id=\"section-cards-beneficios\"]",
+            "blkSchema": {
+                "imagen_card_1": {
+                    "type": "text",
+                    "label": "Imagen_card_1",
+                    "default": ""
+                },
+                "titulo_card_1": {
+                    "type": "text",
+                    "label": "Titulo_card_1",
+                    "default": ""
+                },
+                "descripcion_card_1": {
+                    "type": "text",
+                    "label": "Descripcion_card_1",
+                    "default": ""
+                },
+                "imagen_card_2": {
+                    "type": "text",
+                    "label": "Imagen_card_2",
+                    "default": ""
+                },
+                "titulo_card_2": {
+                    "type": "text",
+                    "label": "Titulo_card_2",
+                    "default": ""
+                },
+                "descripcion_card_2": {
+                    "type": "text",
+                    "label": "Descripcion_card_2",
+                    "default": ""
+                },
+                "imagen_card_3": {
+                    "type": "text",
+                    "label": "Imagen_card_3",
+                    "default": ""
+                },
+                "titulo_card_3": {
+                    "type": "text",
+                    "label": "Titulo_card_3",
+                    "default": ""
+                },
+                "descripcion_card_3": {
+                    "type": "text",
+                    "label": "Descripcion_card_3",
+                    "default": ""
+                }
+            }
+        },
+        {
+            "id": "b_1772030914212",
+            "name": "section-titulo",
+            "html": "[eds_component id=\"section-titulo\"]",
+            "blkSchema": {
+                "titulo2_seccion": {
+                    "type": "text",
+                    "label": "Titulo2_seccion",
+                    "default": ""
+                }
+            }
+        },
+        {
+            "id": "b_1772031119924",
+            "name": "section-comparador",
+            "html": "[eds_component id=\"section-comparador\"]",
+            "blkSchema": {
+                "imagen_antes": {
+                    "type": "text",
+                    "label": "Imagen_antes",
+                    "default": ""
+                },
+                "imagen_despues": {
+                    "type": "text",
+                    "label": "Imagen_despues",
+                    "default": ""
+                },
+                "titulo_antes": {
+                    "type": "text",
+                    "label": "Titulo_antes",
+                    "default": ""
+                },
+                "titulo_despues": {
+                    "type": "text",
+                    "label": "Titulo_despues",
+                    "default": ""
+                },
+                "icono_x": {
+                    "type": "text",
+                    "label": "Icono_x",
+                    "default": ""
+                },
+                "antes_1": {
+                    "type": "text",
+                    "label": "Antes_1",
+                    "default": ""
+                },
+                "icono_check": {
+                    "type": "text",
+                    "label": "Icono_check",
+                    "default": ""
+                },
+                "despues_1": {
+                    "type": "text",
+                    "label": "Despues_1",
+                    "default": ""
+                },
+                "antes_2": {
+                    "type": "text",
+                    "label": "Antes_2",
+                    "default": ""
+                },
+                "despues_2": {
+                    "type": "text",
+                    "label": "Despues_2",
+                    "default": ""
+                },
+                "antes_3": {
+                    "type": "text",
+                    "label": "Antes_3",
+                    "default": ""
+                },
+                "despues_3": {
+                    "type": "text",
+                    "label": "Despues_3",
+                    "default": ""
+                },
+                "antes_4": {
+                    "type": "text",
+                    "label": "Antes_4",
+                    "default": ""
+                },
+                "despues_4": {
+                    "type": "text",
+                    "label": "Despues_4",
+                    "default": ""
+                },
+                "antes_5": {
+                    "type": "text",
+                    "label": "Antes_5",
+                    "default": ""
+                },
+                "despues_5": {
+                    "type": "text",
+                    "label": "Despues_5",
+                    "default": ""
+                },
+                "antes_6": {
+                    "type": "text",
+                    "label": "Antes_6",
+                    "default": ""
+                },
+                "despues_6": {
+                    "type": "text",
+                    "label": "Despues_6",
+                    "default": ""
+                },
+                "antes_7": {
+                    "type": "text",
+                    "label": "Antes_7",
+                    "default": ""
+                },
+                "despues_7": {
+                    "type": "text",
+                    "label": "Despues_7",
+                    "default": ""
+                },
+                "link_boton": {
+                    "type": "text",
+                    "label": "Link_boton",
+                    "default": ""
+                },
+                "texto_boton": {
+                    "type": "text",
+                    "label": "Texto_boton",
+                    "default": ""
+                }
+            }
+        },
+        {
+            "id": "b_1772035101754",
+            "name": "section-titulo3",
+            "html": "[eds_component id=\"section-titulo3\"]",
+            "blkSchema": {
+                "titulo_part1": {
+                    "type": "text",
+                    "label": "Titulo_part1",
+                    "default": ""
+                },
+                "titulo_part2": {
+                    "type": "text",
+                    "label": "Titulo_part2",
+                    "default": ""
+                }
+            }
+        },
+        {
+            "id": "b_1772037376779",
+            "name": "section-pricing",
+            "html": "[eds_component id=\"pricing-table\"]",
+            "blkSchema": {
+                "img_fondo_planes": {
+                    "type": "image",
+                    "label": "Img_fondo_planes",
+                    "default": ""
+                },
+                "tag_esencial": {
+                    "type": "image",
+                    "label": "Tag_esencial",
+                    "default": ""
+                },
+                "costo_esencial": {
+                    "type": "text",
+                    "label": "Costo_esencial",
+                    "default": ""
+                },
+                "ano": {
+                    "type": "text",
+                    "label": "Ano",
+                    "default": ""
+                },
+                "texto_ideal": {
+                    "type": "text",
+                    "label": "Texto_ideal",
+                    "default": ""
+                },
+                "icon_sucursal": {
+                    "type": "image",
+                    "label": "Icon_sucursal",
+                    "default": ""
+                },
+                "plan1_item1": {
+                    "type": "text",
+                    "label": "Plan1_item1",
+                    "default": ""
+                },
+                "icon_usuario": {
+                    "type": "image",
+                    "label": "Icon_usuario",
+                    "default": ""
+                },
+                "plan1_item2": {
+                    "type": "text",
+                    "label": "Plan1_item2",
+                    "default": ""
+                },
+                "icon_ventas": {
+                    "type": "image",
+                    "label": "Icon_ventas",
+                    "default": ""
+                },
+                "plan1_item3": {
+                    "type": "text",
+                    "label": "Plan1_item3",
+                    "default": ""
+                },
+                "icon_ingresos": {
+                    "type": "image",
+                    "label": "Icon_ingresos",
+                    "default": ""
+                },
+                "plan1_item4": {
+                    "type": "text",
+                    "label": "Plan1_item4",
+                    "default": ""
+                },
+                "icon_app": {
+                    "type": "image",
+                    "label": "Icon_app",
+                    "default": ""
+                },
+                "plan1_item5": {
+                    "type": "text",
+                    "label": "Plan1_item5",
+                    "default": ""
+                },
+                "icon_impl": {
+                    "type": "image",
+                    "label": "Icon_impl",
+                    "default": ""
+                },
+                "plan1_item6": {
+                    "type": "text",
+                    "label": "Plan1_item6",
+                    "default": ""
+                },
+                "icon_factura": {
+                    "type": "image",
+                    "label": "Icon_factura",
+                    "default": ""
+                },
+                "plan1_item7": {
+                    "type": "text",
+                    "label": "Plan1_item7",
+                    "default": ""
+                },
+                "plan1_item8": {
+                    "type": "text",
+                    "label": "Plan1_item8",
+                    "default": ""
+                },
+                "icon_items": {
+                    "type": "image",
+                    "label": "Icon_items",
+                    "default": ""
+                },
+                "plan1_item9": {
+                    "type": "text",
+                    "label": "Plan1_item9",
+                    "default": ""
+                },
+                "tag_avanzado": {
+                    "type": "image",
+                    "label": "Tag_avanzado",
+                    "default": ""
+                },
+                "costo_avanzado": {
+                    "type": "text",
+                    "label": "Costo_avanzado",
+                    "default": ""
+                },
+                "texto_avanzado": {
+                    "type": "text",
+                    "label": "Texto_avanzado",
+                    "default": ""
+                },
+                "plan2_item1": {
+                    "type": "text",
+                    "label": "Plan2_item1",
+                    "default": ""
+                },
+                "plan2_item2": {
+                    "type": "text",
+                    "label": "Plan2_item2",
+                    "default": ""
+                },
+                "plan2_item3": {
+                    "type": "text",
+                    "label": "Plan2_item3",
+                    "default": ""
+                },
+                "plan2_item4": {
+                    "type": "text",
+                    "label": "Plan2_item4",
+                    "default": ""
+                },
+                "plan2_item5": {
+                    "type": "text",
+                    "label": "Plan2_item5",
+                    "default": ""
+                },
+                "plan2_item6": {
+                    "type": "text",
+                    "label": "Plan2_item6",
+                    "default": ""
+                },
+                "plan2_item7": {
+                    "type": "text",
+                    "label": "Plan2_item7",
+                    "default": ""
+                },
+                "plan2_item8": {
+                    "type": "text",
+                    "label": "Plan2_item8",
+                    "default": ""
+                },
+                "plan2_item9": {
+                    "type": "text",
+                    "label": "Plan2_item9",
+                    "default": ""
+                },
+                "tag_ilimitado": {
+                    "type": "image",
+                    "label": "Tag_ilimitado",
+                    "default": ""
+                },
+                "costo_ilimitado": {
+                    "type": "text",
+                    "label": "Costo_ilimitado",
+                    "default": ""
+                },
+                "texto_idel": {
+                    "type": "text",
+                    "label": "Texto_ilimitado",
+                    "default": ""
+                },
+                "plan3_item1": {
+                    "type": "text",
+                    "label": "Plan3_item1",
+                    "default": ""
+                },
+                "plan3_item2": {
+                    "type": "text",
+                    "label": "Plan3_item2",
+                    "default": ""
+                },
+                "plan3_item3": {
+                    "type": "text",
+                    "label": "Plan3_item3",
+                    "default": ""
+                },
+                "plan3_item4": {
+                    "type": "text",
+                    "label": "Plan3_item4",
+                    "default": ""
+                },
+                "plan3_item5": {
+                    "type": "text",
+                    "label": "Plan3_item5",
+                    "default": ""
+                },
+                "plan3_item6": {
+                    "type": "text",
+                    "label": "Plan3_item6",
+                    "default": ""
+                },
+                "plan_item7": {
+                    "type": "text",
+                    "label": "Plan3_item7",
+                    "default": ""
+                },
+                "plan_item8": {
+                    "type": "text",
+                    "label": "Plan3_item8",
+                    "default": ""
+                },
+                "plan3_item9": {
+                    "type": "text",
+                    "label": "Plan3_item9",
+                    "default": ""
+                },
+                "texto_boton_question": {
+                    "type": "text",
+                    "label": "Texto_boton_question",
+                    "default": ""
+                },
+                "texto_contactanos": {
+                    "type": "text",
+                    "label": "Texto_contactanos",
+                    "default": ""
+                }
+            }
+        },
+        {
+            "id": "b_1772042213197",
+            "name": "section_fqa",
+            "html": "[eds_component id=\"section-fqa\"]",
+            "blkSchema": {
+                "img_fondo_fqa": {
+                    "type": "text",
+                    "label": "Img_fondo_fqa",
+                    "default": ""
+                },
+                "titulo_fqa": {
+                    "type": "text",
+                    "label": "Titulo_fqa",
+                    "default": ""
+                },
+                "pregunta_1": {
+                    "type": "text",
+                    "label": "Pregunta_1",
+                    "default": ""
+                },
+                "respuesta_1": {
+                    "type": "text",
+                    "label": "Respuesta_1",
+                    "default": ""
+                },
+                "pregunta_2": {
+                    "type": "text",
+                    "label": "Pregunta_2",
+                    "default": ""
+                },
+                "respuesta_2": {
+                    "type": "text",
+                    "label": "Respuesta_2",
+                    "default": ""
+                },
+                "pregunta_3": {
+                    "type": "text",
+                    "label": "Pregunta_3",
+                    "default": ""
+                },
+                "respuesta_3": {
+                    "type": "text",
+                    "label": "Respuesta_3",
+                    "default": ""
+                },
+                "pregunta_4": {
+                    "type": "text",
+                    "label": "Pregunta_4",
+                    "default": ""
+                },
+                "respuesta_4": {
+                    "type": "text",
+                    "label": "Respuesta_4",
+                    "default": ""
+                }
+            }
+        },
+        {
+            "id": "b_1772042349823",
+            "name": "section_cierre",
+            "html": "[eds_component id=\"section-cierre\"]",
+            "blkSchema": {
+                "image_fondo_last": {
+                    "type": "text",
+                    "label": "Image_fondo_last",
+                    "default": ""
+                },
+                "titulo_cta1_cierre": {
+                    "type": "text",
+                    "label": "Titulo_cta1_cierre",
+                    "default": ""
+                },
+                "titulo_cta2_cierre": {
+                    "type": "text",
+                    "label": "Titulo_cta2_cierre",
+                    "default": ""
+                },
+                "subtitulo_cta": {
+                    "type": "text",
+                    "label": "Subtitulo_cta",
+                    "default": ""
+                },
+                "link_boton": {
+                    "type": "text",
+                    "label": "Link_boton",
+                    "default": ""
+                },
+                "texto_boton_cierre": {
+                    "type": "text",
+                    "label": "Texto_boton_cierre",
+                    "default": ""
+                }
+            }
+        },
+        {
+            "id": "b_1772042714839",
+            "name": "section_footer",
+            "html": "[eds_component id=\"section-footer\"]",
+            "blkSchema": {
+                "imagen_fondo_footer": {
+                    "type": "text",
+                    "label": "Imagen_fondo_footer",
+                    "default": ""
+                },
+                "link_link_pago": {
+                    "type": "text",
+                    "label": "Link_link_pago",
+                    "default": ""
+                },
+                "link_boton_depagos": {
+                    "type": "text",
+                    "label": "Link_boton_depagos",
+                    "default": ""
+                },
+                "link_qr_bold": {
+                    "type": "text",
+                    "label": "Link_qr_bold",
+                    "default": ""
+                },
+                "link_cuenta_bold": {
+                    "type": "text",
+                    "label": "Link_cuenta_bold",
+                    "default": ""
+                },
+                "link_tarjeta_debito": {
+                    "type": "text",
+                    "label": "Link_tarjeta_debito",
+                    "default": ""
+                },
+                "link_tarjeta_credito": {
+                    "type": "text",
+                    "label": "Link_tarjeta_credito",
+                    "default": ""
+                },
+                "link_pos": {
+                    "type": "text",
+                    "label": "Link_pos",
+                    "default": ""
+                },
+                "link_tarifas": {
+                    "type": "text",
+                    "label": "Link_tarifas",
+                    "default": ""
+                },
+                "link_academia": {
+                    "type": "text",
+                    "label": "Link_academia",
+                    "default": ""
+                },
+                "link_impulso": {
+                    "type": "text",
+                    "label": "Link_impulso",
+                    "default": ""
+                },
+                "link_centro_ayuda": {
+                    "type": "text",
+                    "label": "Link_centro_ayuda",
+                    "default": ""
+                },
+                "link_legal_privacidad": {
+                    "type": "text",
+                    "label": "Link_legal_privacidad",
+                    "default": ""
+                },
+                "link_mapa_sitio": {
+                    "type": "text",
+                    "label": "Link_mapa_sitio",
+                    "default": ""
+                },
+                "link_nosotros": {
+                    "type": "text",
+                    "label": "Link_nosotros",
+                    "default": ""
+                },
+                "link_trabaja": {
+                    "type": "text",
+                    "label": "Link_trabaja",
+                    "default": ""
+                },
+                "link_telefono": {
+                    "type": "text",
+                    "label": "Link_telefono",
+                    "default": ""
+                },
+                "link_whatsapp": {
+                    "type": "text",
+                    "label": "Link_whatsapp",
+                    "default": ""
+                },
+                "link_email": {
+                    "type": "text",
+                    "label": "Link_email",
+                    "default": ""
+                },
+                "link_puntos_venta": {
+                    "type": "text",
+                    "label": "Link_puntos_venta",
+                    "default": ""
+                },
+                "logo_bold": {
+                    "type": "text",
+                    "label": "Logo_bold",
+                    "default": ""
+                },
+                "link_instagram": {
+                    "type": "text",
+                    "label": "Link_instagram",
+                    "default": ""
+                },
+                "icono_instagram": {
+                    "type": "text",
+                    "label": "Icono_instagram",
+                    "default": ""
+                },
+                "link_facebook": {
+                    "type": "text",
+                    "label": "Link_facebook",
+                    "default": ""
+                },
+                "icono_facebook": {
+                    "type": "text",
+                    "label": "Icono_facebook",
+                    "default": ""
+                },
+                "link_youtube": {
+                    "type": "text",
+                    "label": "Link_youtube",
+                    "default": ""
+                },
+                "icono_youtube": {
+                    "type": "text",
+                    "label": "Icono_youtube",
+                    "default": ""
+                },
+                "link_linkedin": {
+                    "type": "text",
+                    "label": "Link_linkedin",
+                    "default": ""
+                },
+                "icono_linkedin": {
+                    "type": "text",
+                    "label": "Icono_linkedin",
+                    "default": ""
+                },
+                "imagen_superfinanciera": {
+                    "type": "text",
+                    "label": "Imagen_superfinanciera",
+                    "default": ""
+                },
+                "imagen_superintendencia": {
+                    "type": "text",
+                    "label": "Imagen_superintendencia",
+                    "default": ""
+                },
+                "link_appstore": {
+                    "type": "text",
+                    "label": "Link_appstore",
+                    "default": ""
+                },
+                "imagen_appstore": {
+                    "type": "text",
+                    "label": "Imagen_appstore",
+                    "default": ""
+                },
+                "link_googleplay": {
+                    "type": "text",
+                    "label": "Link_googleplay",
+                    "default": ""
+                },
+                "imagen_googleplay": {
+                    "type": "text",
+                    "label": "Imagen_googleplay",
+                    "default": ""
+                },
+                "link_appgallery": {
+                    "type": "text",
+                    "label": "Link_appgallery",
+                    "default": ""
+                },
+                "imagen_appgallery": {
+                    "type": "text",
+                    "label": "Imagen_appgallery",
+                    "default": ""
+                }
+            }
+        }
+    ],
+    "content": "[eds_component id=\"section-hero\"]\n\n[eds_component id=\"section-titulo\"]\n\n[eds_component id=\"section-cards-beneficios\"]\n\n[eds_component id=\"section-titulo\"]\n\n[eds_component id=\"section-comparador\"]\n\n[eds_component id=\"section-titulo3\"]\n\n[eds_component id=\"pricing-table\"]\n\n[eds_component id=\"section-fqa\"]\n\n[eds_component id=\"section-cierre\"]\n\n[eds_component id=\"section-footer\"]",
+    "content_type": "html"
+}
